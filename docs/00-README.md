@@ -1,6 +1,7 @@
 # Abhinav Nigam Portfolio — Spec Index
 
 Docs are the source of truth. Scope changes edit these first, then code.
+New here (person or Claude)? Start with [`../CLAUDE.md`](../CLAUDE.md) and [08 — Handoff](08-HANDOFF.md).
 
 | # | Doc | Status |
 |---|-----|--------|
@@ -8,8 +9,10 @@ Docs are the source of truth. Scope changes edit these first, then code.
 | 2 | [TRD](02-TRD.md) | Locked for phase 1, open items listed |
 | 3 | [App Flow](03-APP-FLOW.md) | Locked for phase 1 |
 | 4 | [UI/UX Brief](04-UI-UX-BRIEF.md) | Locked |
-| 5 | [Backend Schema](05-BACKEND-SCHEMA.md) | Draft, blocked on open decisions |
-| 6 | [Implementation Plan](06-IMPLEMENTATION-PLAN.md) | Phase 1 in progress |
+| 5 | [Backend Schema](05-BACKEND-SCHEMA.md) | Phase 1 shipped (referral sheet, Ask); no database |
+| 6 | [Implementation Plan](06-IMPLEMENTATION-PLAN.md) | Phases 1–5 done; open work listed |
+| 7 | [Life list](07-LIFE-LIST.md) | Live on trial (`49fc323`) |
+| 8 | [Handoff](08-HANDOFF.md) | Current: full knowledge transfer, 2026-11-04 |
 
 ## Decisions log
 
@@ -53,12 +56,17 @@ Docs are the source of truth. Scope changes edit these first, then code.
 | 2026-10-13 | Travel has three levels: globe (`/bucket-list`), country (`/bucket-list/<country>/`) and city (`/bucket-list/<country>/<city>/`). Country and city pages are two templates filled from `content/travels.ts` and prerendered from it; no page is hand-built. Japan with Tokyo, Kyoto and Osaka is the sample story | Locked |
 | 2026-10-13 | Marks are interactive: drag to pan or turn, hover for a preview card, click to dive. The clicked photo morphs into the next page's cover with cross-document view transitions, enabled only on travel pages | Locked |
 | 2026-10-13 | No stock or borrowed photos: a photo without a file renders as a labelled placeholder block | Locked |
-| — | Bucket-list content: page runs on sample places (`travelsAreSample`), noindex until the client's real list replaces them | **Open, client to supply** |
+| 2026-10-15 | Bucket list keeps the map and passport scroll; below them: numbers, the life list (chapters, Places = real countries), next up, moments, how we choose, a suggestion form (Netlify Forms). On trial; revert = `git revert 49fc323` | Trial |
+| 2026-10-17 | The client's repos carry a cleaned history: every commit authored by Abhinav Nigam, no co-author lines, no `.claude/` | Locked |
+| 2026-11-04 | Development moves to the client's own Claude Code account and repo `abhinavnigam2207/abhinavnigam.in`; commits carry no attribution lines (`CLAUDE.md`) | Locked |
+| — | Travel journals, India places and life-list items are placeholders (`travelsAreSample`, `lifeListIsSample`); travel pages noindex until the client's content replaces them | **Open, client to supply** |
 | — | OG/social image hosted on own domain | **Open, asset needed** |
 | — | Client sign-off on every metric and claim shown | **Open** |
 | — | Client check of employer policy for Google metrics and the referral page | **Open** |
 
 ## Validation gates
 
-- Netlify function fix is unverified until a deploy succeeds and `/api/health` returns 200.
-- Ask answer quality is unverified until an LLM key is configured.
+- Deployed and verified on https://abhinav-n.netlify.app: `/api/health`, Ask (25/25 accuracy run, red-team runs),
+  referral form to the client's sheet.
+- Still to verify after the domain moves: every route on `abhinavnigam.in` and both subdomains, Search Console,
+  Netlify Forms receiving bucket-list suggestions.

@@ -39,12 +39,22 @@
 
 Removed the starter template's unused platform code: Manus OAuth and sessions, database (Drizzle/MySQL), storage, maps, voice, image generation, notification, about 50 unused UI components, the debug collector, and 56 packages. The API now has three surfaces only: `/api/health`, `/api/referrals*` and the `assistant.ask` tRPC procedure. Main CSS went from 152 kB to 65 kB and main JS from 460 kB to 342 kB.
 
+## Status (2026-11-04)
+
+Phases 1–5 are done. Phase 3 shipped with a direct Groq key, a 20+ source knowledge file, a per-visitor rate limit and
+a 25-question evaluation (`.qa/ask-eval.mjs`); streaming and a log of unanswered questions were not built. Phase 4:
+fonts self-hosted, Person JSON-LD done; blog stays as links to DEV.to/Medium; own OG image still open.
+Added beyond the plan: the travel section (map in two eras, 51 journal pages, stamps) and the bucket-list life list.
+Open work and next steps are in [08 — Handoff, section 10](08-HANDOFF.md#10-open-items-as-of-2026-11-04).
+
 ## Launch checklist
 
 - [ ] Client sign-off on all copy and numbers
 - [ ] Employer policy check done by client
-- [ ] `/api/health` returns 200 on the deployed site
+- [x] `/api/health` returns 200 on the deployed site
+- [ ] Netlify linked to the client's repo/account
 - [ ] Domain and both subdomains attached in Netlify
-- [ ] 404 returns HTTP 404
-- [ ] Lighthouse 90+ on performance and accessibility
+- [ ] Netlify Forms enabled (bucket-list suggestions)
+- [x] 404 returns HTTP 404
+- [x] Lighthouse 90+ on performance and accessibility (all pages except `/bucket-list` on phone, ≈73)
 - [ ] LinkedIn featured link points to `knowme.abhinavnigam.in`
