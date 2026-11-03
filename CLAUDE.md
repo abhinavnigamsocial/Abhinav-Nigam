@@ -1,7 +1,8 @@
 # CLAUDE.md — Abhinav Nigam portfolio
 
-Read this first, then `docs/08-HANDOFF.md` (the full knowledge transfer) and `docs/00-README.md` (spec index and
-decisions log). The docs in `docs/` are the source of truth; code is a compiled version of them.
+Read this first, then `docs/08-HANDOFF.md` (the full knowledge transfer), `docs/09-FRESH-ACCOUNTS.md` (setup on new
+accounts: repo, Netlify, domain) and `docs/00-README.md` (spec index and decisions log). The docs in `docs/` are
+the source of truth; code is a compiled version of them.
 
 ## What this is
 Personal website of **Abhinav Nigam, Senior Software Engineer at Google**. Minimal, light, fast, with two

@@ -145,7 +145,7 @@ repo): it clones `main`, runs git-filter-repo to set author/committer to
 `Abhinav Nigam <14868877+abhinavnigam2207@users.noreply.github.com>`, strips `Co-Authored-By` lines and `.claude/`,
 and pushes. The rewrite is deterministic, so repeated runs fast-forward.
 
-**Going forward (client's account):** work directly in `abhinavnigam2207/abhinavnigam.in`, commit under the client's
+**Going forward (client's account):** full step-by-step in [09 — Fresh accounts](09-FRESH-ACCOUNTS.md). work directly in `abhinavnigam2207/abhinavnigam.in`, commit under the client's
 identity, no attribution lines. To make Netlify deploy from it: Netlify → Site configuration → Build & deploy →
 Link repository → choose `abhinavnigam2207/abhinavnigam.in`, branch `main`, build `pnpm run build`, publish
 `dist/public` (already in `netlify.toml`). Or create a new Netlify site under the client's account from that repo and

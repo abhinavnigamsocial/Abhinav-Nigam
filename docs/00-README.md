@@ -13,6 +13,7 @@ New here (person or Claude)? Start with [`../CLAUDE.md`](../CLAUDE.md) and [08 â
 | 6 | [Implementation Plan](06-IMPLEMENTATION-PLAN.md) | Phases 1â€“5 done; open work listed |
 | 7 | [Life list](07-LIFE-LIST.md) | Live on trial (`49fc323`) |
 | 8 | [Handoff](08-HANDOFF.md) | Current: full knowledge transfer, 2026-11-04 |
+| 9 | [Fresh accounts](09-FRESH-ACCOUNTS.md) | Fresh repo, fresh Netlify site, domain, verification, start prompt |
 
 ## Decisions log
 
