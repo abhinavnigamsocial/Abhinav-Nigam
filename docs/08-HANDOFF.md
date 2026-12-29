@@ -4,6 +4,24 @@ Written 2026-11-04 when development moved to the client's own Claude Code accoun
 how it works, how to run and ship it, and what is still open. Read with `CLAUDE.md` (rules) and `00-README.md`
 (decisions log). Where this file and older docs disagree, this file and the decisions log win.
 
+## 2026-12-28 release updates
+
+- The official host for search is `https://abhinav-n.netlify.app` until the custom domain is connected and verified. The canonical origin in `shared/site-origin.ts` drives metadata, structured data, sitemap, `robots.txt`, the plain-text AI profile, and the Know Me links to the main portfolio.
+- Home describes verified work relevant to frontend, full-stack, and forward deployed roles. The employment title remains Senior Software Engineer at Google.
+- Vite splits pages into separate modules. The client hydrates the existing HTML on normal portfolio and journal pages. The map and legacy IDE keep their browser-specific startup.
+- Netlify Blobs enforces five Ask questions per visitor IP per UTC day. Ask treats browser-supplied chat history as untrusted and checks profile citations against the selected sources. The third Groq fallback is `qwen/qwen3.8-27b`.
+- Run `pnpm test:lighthouse` against the built preview at `http://localhost:3100` for mobile and desktop scores. Sample travel pages remain out of the search index while the client prepares final content.
+- Published directly to Netlify as deploy `6b32787eba59fce095b30048`. Verified the live canonical profile, sitemap, crawler rules, health endpoint, referral readiness, and a Groq reply with a matching CV source. The hosted draft returned HTTP 429 with a retry time on the sixth request.
+- Published the Know Me update as Netlify deploy `6b32a42a7a985558c1515b18` and verified the live portfolio-to-Know-Me round trip. Netlify requires a primary custom domain before it will add `linktree.abhinavnigam.in` as an alias. The client's DNS is hosted by Spaceship.
+- Staged the old Netlify homepage and Know Me redirects in `netlify.toml` for `release/custom-domain`. Netlify's local matcher verified the `301` status and destinations, and the API rewrite still works. The production build and all 28 unit tests passed. The client has opened a Netlify support request to release the main domain. Keep this branch out of `main` until both custom hosts resolve, have valid HTTPS, and serve the intended pages.
+- Chrome checks covered all 60 built routes and the 404 page at phone and desktop widths. Lighthouse ran 120 route and device combinations. The six indexable pages reached 99–100 Performance and 100 Accessibility in verified runs. The unfinished travel map and legacy IDE still fall below the mobile performance target. The IDE also has contrast issues and undersized desktop controls.
+
+## Client GitHub release
+
+This release applies the portfolio changes from `ZAiRO26/Abhinav-Portfolio-2026` commit `b209e5f` on top of the client repositories' shared `main` commit `96a615f`. Use the same `release/custom-domain` commit in `abhinavnigam2207/abhinavnigam.in` and `abhinavnigamsocial/Abhinav-Nigam`. The commit uses `[skip netlify]` so the branch pushes do not trigger a Netlify deploy.
+
+The next step is to verify the client Netlify project is linked to `abhinavnigam2207/abhinavnigam.in`, copy the required environment variables in Netlify, and validate the client deployment before changing production. Publish the redirects on the old project only after both custom hostnames work over HTTPS and serve the intended pages.
+
 ---
 
 ## 1. The site at a glance
@@ -22,8 +40,7 @@ how it works, how to run and ship it, and what is still open. Read with `CLAUDE.
 | `/ide/` | VS Code–style portfolio | Old design kept at the client's request; lazy-loaded, noindex, linked from the footer only |
 | `/experiences` | → redirects to `/bucket-list/` | |
 
-Subdomains planned: `ask.abhinavnigam.in` and `knowme.abhinavnigam.in` serve `/ask` and `/knowme` at their root
-(`netlify/edge-functions/host-root.ts`).
+Subdomains planned: `ask.abhinavnigam.in` serves Ask, and `linktree.abhinavnigam.in` serves Know Me at its root. The existing `knowme.abhinavnigam.in` route also serves Know Me. The Netlify rewrite and local preview use the same host rules in `shared/site-origin.ts`.
 
 ## 2. Stack and architecture
 
@@ -34,8 +51,7 @@ Subdomains planned: `ask.abhinavnigam.in` and `knowme.abhinavnigam.in` serve `/a
 - **Pre-rendering:** `scripts/prerender.ts` renders every route to static HTML (`dist/public/<route>/index.html`)
   with its own title, description, canonical, robots, JSON-LD; writes `sitemap.xml`, `llms.txt`, `llms-full.txt`;
   inlines the main stylesheet (and the travel stylesheet on travel pages) and preloads fonts.
-- **Mounting:** `createRoot` replaces the pre-rendered markup on start (not hydration). So the first client render must
-  equal the final state, or the page changes visibly after load.
+- **Mounting:** the main portfolio and journal pages hydrate the pre-rendered HTML. The map and legacy IDE mount with browser-specific initial state.
 - **Build gate:** `scripts/check-seo.ts` fails the build on bad titles/descriptions, a noindex page in the sitemap,
   missing files, or JS > 420 kB / CSS > 90 kB.
 - **Hosting:** Netlify project `abhinav-n`, auto-deploys `main` of the ZAiRO26 repo (see section 8). Node 22.
@@ -58,7 +74,7 @@ Rule from the client: public content comes only from these files and mirrors his
 ## 4. Ask Abhinav (chatbot)
 
 - **Provider:** Groq. Models: `openai/gpt-oss-120b`, falls back to `openai/gpt-oss-20b`, then
-  `llama-3.3-70b-versatile` when rate limited. No retries (serverless time limit). Guard model
+  `qwen/qwen3.8-27b` when rate limited. No retries on the same model. Guard model
   `meta-llama/llama-prompt-guard-2-86m` checks each question for jailbreaks in parallel.
 - **Retrieval (RAG):** `server/_core/abhinavRag.ts`. `shared/knowledge.md` is split into sources (`##` headings).
   The question plus the visitor's previous question is matched by keywords (with synonyms such as wife → married,
@@ -70,7 +86,7 @@ Rule from the client: public content comes only from these files and mirrors his
 - **Tested:** red-team runs on the live site (two leaks found and closed) and a 25-question accuracy test
   (`node .qa/ask-eval.mjs <site> <out.json> [filter]`; uses ~25 Groq requests, ask before running on live).
   Last run: 25/25 answered and correct.
-- **Rate limit on the site:** about 30 questions per 5 minutes per visitor.
+- **Rate limit on the site:** five questions per visitor IP per UTC day, stored in Netlify Blobs.
 - **Known quirk:** the bot sometimes switches between "I" (as Abhinav) and "he".
 - **To teach it something:** edit `shared/knowledge.md`, build, deploy.
 

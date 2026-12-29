@@ -34,7 +34,8 @@ body { background: var(--m-paper); }
   text-rendering: optimizeLegibility;
 }
 @supports (min-height: 100dvh) { .site-frame { min-height: 100dvh; } }
-.site-frame > main { flex: 1; }
+.site-frame > .site-body { display: contents; }
+.site-frame > .site-body > main { flex: 1; }
 /* Touch targets: at least 44px tall for standalone links */
 .site-frame .brand, .site-frame .text-link, .site-frame .empty-state > .inline-link, .site-frame .contact-links a, .site-frame .footer-nav a, .site-frame .footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
 .site-frame ::selection { background: var(--m-ink); color: var(--m-paper); }
@@ -152,9 +153,6 @@ body { background: var(--m-paper); }
   .site-frame .lens-back { display: block; }
   .site-frame [data-lens] { cursor: default; }
 }
-.site-frame .hero .wrap > * { animation: m-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.site-frame .hero .wrap > :nth-child(2) { animation-delay: 90ms; }
-.site-frame .hero .wrap > :nth-child(3) { animation-delay: 220ms; }
 @keyframes m-rise { from { opacity: 0; transform: translateY(18px); } }
 
 /* Selected-work slider */
@@ -305,6 +303,9 @@ body { background: var(--m-paper); }
 /* Referral form */
 .site-frame .integration-banner { display: flex; gap: 12px; align-items: flex-start; padding: 18px 20px; margin-bottom: 36px; border-radius: 12px; background: var(--m-surface); max-width: 46rem; }
 .site-frame .integration-banner svg { flex: none; margin-top: 4px; color: var(--m-muted); }
+.site-frame .referral-status { display: grid; }
+.site-frame .referral-status > p { grid-area: 1 / 1; }
+.site-frame .referral-status > p[aria-hidden="true"] { visibility: hidden; }
 .site-frame .referral-form { max-width: 46rem; display: grid; gap: 24px; }
 .site-frame .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .site-frame .field { display: grid; gap: 8px; min-width: 0; font-size: 0.95rem; }

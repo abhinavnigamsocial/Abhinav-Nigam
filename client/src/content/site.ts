@@ -4,7 +4,6 @@ export const profile = {
   company: "Google",
   experience: "12+ years",
   email: "abhinavnigam2207@gmail.com",
-  phone: "+91-9999-230-962",
   github: "https://github.com/abhinavnigam2207",
   linkedin: "https://www.linkedin.com/in/abhinavnigam2207",
   devto: "https://dev.to/abhinavnigam2207",
@@ -143,6 +142,21 @@ export const skillGroups = [
   { label: "Frontend & product", items: ["React", "Angular", "Next.js", "AngularJS", "Ember.js", "RxJS", "Webpack"] },
   { label: "Platforms & delivery", items: ["Node.js", "Kubernetes", "Kafka", "Jenkins", "Azure DevOps", "SonarQube", "Grafana"] },
   { label: "Testing", items: ["Jest", "React Testing Library", "Cypress", "Mocha", "Karma", "Protractor"] },
+];
+
+export const engineeringFocus = [
+  {
+    title: "Frontend engineering",
+    detail: "Designed a shared component library and led a design system revamp at Observe.ai. Contributed to route-based micro-frontends at Jio and wrote about the architecture trade-offs with Next.js.",
+  },
+  {
+    title: "Forward deployed engineering (FDE)",
+    detail: "Work relevant to forward deployed roles includes Rapido's delivery-partner integrations and live SLA dashboard, plus scheduled report delivery for Google Cloud SecOps. These projects combined operational workflows, product delivery, and measurable outcomes.",
+  },
+  {
+    title: "Full-stack product engineering",
+    detail: "Architected a Backend-for-Frontend service at Observe.ai and led the extraction of Rapido's driver verification service from a monolith. Works across web applications, service integrations, testing, and release pipelines.",
+  },
 ];
 
 export const blogPosts = [

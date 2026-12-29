@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { AskProvider } from "@/lib/AskProvider";
 import { TitleBar } from "../components/ide/TitleBar";
 import { MenuBar } from "../components/ide/MenuBar";
 import { ActivityBar } from "../components/ide/ActivityBar";
@@ -35,7 +36,11 @@ interface IDEAppProps {
   initialFile?: FileId;
 }
 
-export default function IDEApp({ initialFile = "home" }: IDEAppProps) {
+export default function IDEPage(props: IDEAppProps) {
+  return <AskProvider><IDEApp {...props} /></AskProvider>;
+}
+
+function IDEApp({ initialFile = "home" }: IDEAppProps) {
   const [activeFile, setActiveFile] = useState<FileId>(initialFile);
   const [openTabs, setOpenTabs] = useState<FileId[]>([
     "home",

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { subdomainRootPath } from "./edge-functions/host-root";
+import hostRoot from "./edge-functions/host-root";
+import { subdomainRootPath } from "../shared/site-origin";
 import { handler } from "./functions/api";
 
 type FunctionResponse = {
@@ -27,6 +28,12 @@ describe("Netlify subdomain root rewrite", () => {
   it("maps the Ask and Know Me roots to their pre-rendered routes", () => {
     expect(subdomainRootPath("ask.abhinavnigam.in", "/")).toBe("/ask/");
     expect(subdomainRootPath("knowme.abhinavnigam.in", "/")).toBe("/knowme/");
+  });
+
+  it("serves Know Me at the Linktree root and preserves campaign parameters", () => {
+    const request = new Request("https://linktree.abhinavnigam.in/?utm_source=linkedin&site=main");
+    expect(hostRoot(request)?.href).toBe("https://linktree.abhinavnigam.in/knowme/?utm_source=linkedin&site=main");
+    expect(subdomainRootPath("linktree.abhinavnigam.in", "/assets/portrait.webp")).toBeUndefined();
   });
 
   it("does not rewrite the main site, non-root paths, or an explicit main-site opt-out", () => {

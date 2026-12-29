@@ -3,6 +3,7 @@ import { profile } from "@/content/site";
 import { Aurora } from "@/components/site/Aurora";
 import { PageMeta, SiteShell } from "@/components/site/SiteShell";
 import { pageMeta } from "@/content/pageMeta";
+import { SITE_ORIGIN } from "@shared/site-origin";
 
 const GoogleG = ({ size }: { size: number }) => <img src="/google-g.webp" alt="" width={size} height={size} style={{ objectFit: "contain" }} />;
 // Medium and DEV marks: the icon set has no brand icons for these two.
@@ -14,21 +15,21 @@ const DevMark = ({ size }: { size: number }) => (
 );
 
 const links = [
+  { title: "Portfolio & experience", detail: "Selected work, career, and skills", href: `${SITE_ORIGIN}/`, icon: User, local: true },
+  { title: "Work with me", detail: "For roles, referrals, or collaborations, start a conversation.", href: `mailto:${profile.email}`, icon: Mail },
   { title: "LinkedIn", detail: "Professional profile", href: profile.linkedin, icon: Linkedin },
   { title: "GitHub", detail: "Code and open-source work", href: profile.github, icon: Github },
-  { title: "Ask Abhinav", detail: "A grounded assistant about my work", href: "/ask", icon: MessageCircle, local: true },
-  { title: "Portfolio & experience", detail: "Selected work, career, and skills", href: "/?site=main", icon: User, local: true },
+  { title: "Ask Abhinav", detail: "A grounded assistant about my work", href: `${SITE_ORIGIN}/ask/`, icon: MessageCircle, local: true },
   { title: "Writing on Medium", detail: "Articles and notes", href: profile.medium, icon: MediumMark },
   { title: "Writing on DEV.to", detail: "JavaScript, frontend architecture, and more", href: profile.devto, icon: DevMark },
-  { title: "Work with me", detail: "For roles, referrals, or collaborations, start a conversation.", href: `mailto:${profile.email}`, icon: Mail },
-  { title: "Google referral", detail: "Share a role you think might fit", href: "/google-refer", icon: GoogleG, local: true },
+  { title: "Google referral", detail: "Share a role you think might fit", href: `${SITE_ORIGIN}/google-refer/`, icon: GoogleG, local: true },
   { title: "Instagram", detail: "Follow along", href: profile.instagram, icon: Instagram },
   { title: "Facebook", detail: "Connect socially", href: profile.facebook, icon: Facebook },
 ];
 
 export default function KnowMe() {
   return (
-    <SiteShell compact portfolioLink={false} theme="sky">
+    <SiteShell compact portfolioLink={false} theme="sky" portfolioOrigin={SITE_ORIGIN} allLinksHref="#profile-links">
       <PageMeta {...pageMeta.knowMe} />
       <main className="wrap knowme-main">
         <Aurora />
@@ -36,7 +37,7 @@ export default function KnowMe() {
           <img className="avatar" src="/abhinav.webp" alt="Abhinav Nigam" width="112" height="112" />
           <h1>{profile.name}</h1>
           <p className="profile-role">{profile.role} at {profile.company}</p>
-          <p className="profile-bio">I build web products, platforms, and tools for teams — and share what I learn along the way.</p>
+          <p className="profile-bio">I build web products, platforms, and tools for teams. Find my work on frontend architecture, design systems, and full-stack delivery, or browse my writing on JavaScript, browser developer tools, and micro-frontends.</p>
           <div className="profile-socials" aria-label="Social profiles">
             <a href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer"><Github size={18} /></a>
             <a href={profile.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin size={18} /></a>
@@ -45,7 +46,7 @@ export default function KnowMe() {
             <a href={`mailto:${profile.email}`} aria-label="Email"><Mail size={18} /></a>
           </div>
         </section>
-        <section className="bio-links" aria-label="All links">
+        <section className="bio-links" id="profile-links" aria-label="All links">
           {links.map(item => {
             const Icon = item.icon;
             return <a className="bio-link" href={item.href} key={item.title} target={item.local || item.href.startsWith("mailto:") ? undefined : "_blank"} rel={item.local || item.href.startsWith("mailto:") ? undefined : "noreferrer"}>

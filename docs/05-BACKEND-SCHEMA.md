@@ -4,7 +4,7 @@ Draft. Phase 1 changes no backend behaviour.
 
 ## Entities
 
-No database. Two data stores:
+No relational database. Referral records, the knowledge file, and the Ask quota each have their own storage.
 
 ### Referral row (Google Sheet, first tab)
 
@@ -28,7 +28,11 @@ No backend. `countries` and `indiaPlaces` are `Place { name, spot, code, lon, la
 
 ### Ask knowledge (`shared/knowledge.md`)
 
-One Markdown file is the source of truth. Under `# Knowledge`, each `##` heading is a source with `- id`, `- url`, `- category` (`CV`, `Article` or `Site`), optional `- date`, then its text. Under `# Off-topic replies`, a bullet list of the 30 prepared refusal lines. `scripts/build-knowledge.ts` validates it and writes `shared/knowledge.generated.ts`; a test fails if the two are out of step or if a principle on the Ideologies page is missing from the file. Holds CV summaries, detailed Observe.ai and Rapido entries, articles, site pages and the ideologies. Every source goes into each prompt; retrieval sets the order.
+One Markdown file is the source of truth. Under `# Knowledge`, each `##` heading is a source with `- id`, `- url`, `- category` (`CV`, `Article` or `Site`), optional `- date`, then its text. Under `# Off-topic replies`, a bullet list of the 30 prepared refusal lines. `scripts/build-knowledge.ts` validates it and writes `shared/knowledge.generated.ts`; a test fails if the two are out of step or if a principle on the Ideologies page is missing from the file. It holds CV summaries, detailed Observe.ai and Rapido entries, articles, site pages and the ideologies. Each prompt uses the overview and relevant retrieved sources.
+
+### Ask quota
+
+The Netlify function allows five one-time reservations per pseudonymous visitor IP and UTC day in a site-wide Blobs store. Each reservation uses a conditional create, so concurrent requests compete for the same five slots across function instances and restarts. The standalone local preview holds the day's slots in memory. Quota records contain no IP addresses, questions or chat history.
 
 ## API contracts
 
@@ -37,7 +41,7 @@ One Markdown file is the source of truth. Under `# Knowledge`, each `##` heading
 | GET | `/api/health` | `{ status: "ok" }` | same |
 | GET | `/api/referrals/status` | `{ ready, message }`; `ready` is true when both referral env vars are set | same |
 | POST | `/api/referrals` | JSON `{ name, email, phone, currentCompany, previousCompanies[], jobLink, consent, website, resume: { name, data(base64) } }` → `{ ok: true }`, or `{ error }` with 400 (invalid), 429 (rate limit), 502 (sheet script failed), 503 (not configured) | same |
-| POST | `/api/trpc/assistant.ask` | `{ answer, sources[] }`, 12 requests per 5 minutes per IP in memory | same shape, durable rate limit |
+| POST | `/api/trpc/assistant.ask` | `{ answer, sources[] }`; 429 at five accepted questions per IP per UTC day, 503 when quota storage or the assistant service is unavailable | same |
 
 ## Auth
 
@@ -46,4 +50,4 @@ None for visitors. The spreadsheet and file folder are private to Abhinav. Serve
 ## Abuse controls (target)
 
 - Referral (built): honeypot field, 5 submissions per hour per IP in memory, 4 MB limit, extension and file-signature check server-side, shared secret between server and script, leading `= + - @` neutralised before writing to the sheet.
-- Ask: durable per-IP limit and a monthly spend cap.
+- Ask: five accepted questions per visitor IP per UTC day. A rejected request does not reach Groq.

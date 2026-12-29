@@ -10,6 +10,19 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Publish only after both destination hosts work over HTTPS.
+[[redirects]]
+  from = "https://abhinav-n.netlify.app/knowme"
+  to = "https://linktree.abhinavnigam.in/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://abhinav-n.netlify.app/"
+  to = "https://abhinavnigam.in/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"

@@ -60,6 +60,10 @@ New here (person or Claude)? Start with [`../CLAUDE.md`](../CLAUDE.md) and [08 �
 | 2026-10-15 | Bucket list keeps the map and passport scroll; below them: numbers, the life list (chapters, Places = real countries), next up, moments, how we choose, a suggestion form (Netlify Forms). On trial; revert = `git revert 49fc323` | Trial |
 | 2026-10-17 | The client's repos carry a cleaned history: every commit authored by Abhinav Nigam, no co-author lines, no `.claude/` | Locked |
 | 2026-11-04 | Development moves to the client's own Claude Code account and repo `abhinavnigam2207/abhinavnigam.in`; commits carry no attribution lines (`CLAUDE.md`) | Locked |
+| 2026-12-28 | Use `https://abhinav-n.netlify.app` for canonical URLs, the sitemap and crawler-visible files until the custom domain is connected and verified | Locked |
+| 2026-12-28 | Prepare `linktree.abhinavnigam.in/` as the public link-page address. Put Portfolio & experience and Work with me first. Portfolio navigation uses the configured main site origin until the domain cutover | Locked |
+| 2026-12-28 | Hold the release with the old Netlify homepage and Know Me redirects until both custom destinations serve the expected pages over HTTPS | Locked |
+| 2026-12-28 | Ask allows five questions per visitor IP per UTC day, persisted on Netlify. Lighthouse Performance target is 99 on desktop and mobile for launch pages. Audit the sample travel section separately | Locked |
 | — | Travel journals, India places and life-list items are placeholders (`travelsAreSample`, `lifeListIsSample`); travel pages noindex until the client's content replaces them | **Open, client to supply** |
 | — | OG/social image hosted on own domain | **Open, asset needed** |
 | — | Client sign-off on every metric and claim shown | **Open** |

@@ -1,6 +1,5 @@
 import { PageMeta, SiteShell } from "@/components/site/SiteShell";
 import { pageMeta } from "@/content/pageMeta";
-import { Link } from "wouter";
 
 export default function NotFound() {
   return (
@@ -10,7 +9,7 @@ export default function NotFound() {
         <p className="eyebrow">404 · Not found</p>
         <h1>This page isn’t here.</h1>
         <p>The link may be outdated, or the page may have moved.</p>
-        <Link href="/" className="text-link">Back to the portfolio ↗</Link>
+        <a href="/" className="text-link">Back to the portfolio ↗</a>
       </main>
     </SiteShell>
   );

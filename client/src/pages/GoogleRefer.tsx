@@ -7,9 +7,9 @@ import { referralFaq } from "@/content/referralFaq";
 const companies = ["Amazon", "Apple", "Meta", "Microsoft", "Netflix", "NVIDIA", "Adobe", "Uber", "Airbnb", "Atlassian", "Stripe", "Salesforce", "Oracle", "LinkedIn", "Flipkart", "Other"];
 
 export default function GoogleRefer() {
-  // The form is open unless the server says the sheet is not connected. Starting open keeps the
-  // "opens soon" notice out of the pre-rendered page and off the screen while the check is in flight.
-  const [closed, setClosed] = useState(false);
+  const [availability, setAvailability] = useState<"checking" | "open" | "closed">("checking");
+  const closed = availability === "closed";
+  const canSubmit = availability === "open";
   const [notice, setNotice] = useState("");
   const [fileError, setFileError] = useState("");
   const [sending, setSending] = useState(false);
@@ -17,10 +17,10 @@ export default function GoogleRefer() {
 
   useEffect(() => {
     let mounted = true;
-    fetch("/api/referrals/status")
+    fetch("/api/referrals/status", { signal: AbortSignal.timeout(5000) })
       .then(response => response.ok ? response.json() as Promise<{ ready: boolean }> : Promise.reject())
-      .then(value => { if (mounted) setClosed(!value.ready); })
-      .catch(() => {});
+      .then(value => { if (mounted) setAvailability(value.ready ? "open" : "closed"); })
+      .catch(() => { if (mounted) setAvailability("closed"); });
     return () => { mounted = false; };
   }, []);
 
@@ -48,8 +48,8 @@ export default function GoogleRefer() {
       setFileError("Upload a PDF or Word document up to 4 MB.");
       return;
     }
-    if (closed) {
-      setNotice("The form is not open yet. Nothing was sent. Please email the role link and your resume instead.");
+    if (!canSubmit) {
+      setNotice("The form is unavailable right now. Please email the role link and your resume instead.");
       return;
     }
     const values = new FormData(form);
@@ -92,12 +92,14 @@ export default function GoogleRefer() {
         </PageIntro>
         <div className="referral-layout">
         <div className="referral-column">
-        {closed && (
-          <div className="integration-banner" role="status">
-            <LockKeyhole size={17} aria-hidden="true" />
-            <p><strong>This form opens soon.</strong> Until then, <a className="inline-link" href="mailto:abhinavnigam2207@gmail.com?subject=Google%20referral">email me the role link and your resume</a>.</p>
+        <div className="integration-banner">
+          <LockKeyhole size={17} aria-hidden="true" />
+          <div className="referral-status">
+            <p aria-hidden={closed}>If the form gives you trouble, <a className="inline-link" href="mailto:abhinavnigam2207@gmail.com?subject=Google%20referral">email me the role link and your resume</a>.</p>
+            <p aria-hidden={!closed}><strong>The form is currently unavailable.</strong> Please <a className="inline-link" href="mailto:abhinavnigam2207@gmail.com?subject=Google%20referral">email me the role link and your resume</a>.</p>
           </div>
-        )}
+          <span className="sr-only" role="status">{closed && "The referral form is unavailable. You can email the role link and your resume instead."}</span>
+        </div>
         <form className="referral-form" onSubmit={submit}>
           <div className="form-grid">
             <label className="field"><span>Full name <b>*</b></span><input name="name" autoComplete="name" required placeholder="Your name" /></label>
@@ -149,7 +151,7 @@ export default function GoogleRefer() {
           {fileError && <p className="form-error" role="alert">{fileError}</p>}
           <label className="consent-row"><input type="checkbox" required /><span>I agree to share these details and my resume with Abhinav for this referral request.</span></label>
           {notice && <p className="form-note" role="status">{notice}</p>}
-          <div className="form-footer"><button className="button" type="submit" disabled={closed || sending}>{sending ? "Sending…" : "Submit referral"} <ArrowUpRight size={15} /></button><p>Your details go to Abhinav only. A referral is not guaranteed.</p></div>
+          <div className="form-footer"><button className="button" type="submit" disabled={!canSubmit || sending}>{sending ? "Sending…" : "Submit referral"} <ArrowUpRight size={15} /></button><p>Your details go to Abhinav only. A referral is not guaranteed.</p></div>
         </form>
         </div>
         <section className="faq" aria-labelledby="faq-title">

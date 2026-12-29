@@ -31,6 +31,7 @@ Live: https://abhinav-n.netlify.app (target domain `abhinavnigam.in`, not attach
 | `pnpm check` | TypeScript |
 | `pnpm test` | unit tests (vitest) |
 | `pnpm test:e2e` | browser tests (Playwright) against the **built** site on :3100; run `pnpm build` first |
+| `pnpm test:lighthouse` | mobile and desktop Lighthouse reports for every built route against localhost :3100; run `pnpm build` first |
 | `pnpm knowledge` | regenerate `shared/knowledge.generated.ts` from `shared/knowledge.md` |
 | `NODE_ENV=production PORT=3100 node dist/index.js` | serve the built site locally (like production) |
 
@@ -47,8 +48,7 @@ Live: https://abhinav-n.netlify.app (target domain `abhinavnigam.in`, not attach
   (see "Repositories" in `docs/08-HANDOFF.md`).
 
 ## Gotchas
-- The app mounts with `createRoot`, which **replaces** the pre-rendered HTML (not hydration). Anything rendered in the
-  first client render must match the final state, or the page visibly changes after load.
+- The app loads a separate module for each route. It hydrates pre-rendered markup except on the main travel map and the legacy IDE, which mount with browser-specific state. Keep the first frame correct before JavaScript runs.
 - Travel CSS is `client/public/travel/travel.css`, inlined into travel pages by `scripts/prerender.ts`. Era rules key
   off `html[data-era]`, set before paint by `client/public/travel/era.js`.
 - Tailwind is present: avoid class names that clash with its utilities (e.g. `ring`).

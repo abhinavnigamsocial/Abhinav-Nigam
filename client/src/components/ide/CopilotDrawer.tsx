@@ -31,13 +31,14 @@ export function CopilotDrawer({ isOpen, onClose }: CopilotDrawerProps) {
         { role: "assistant", content: result.answer, sources: result.sources },
       ]);
     },
-    onError() {
+    onError(error) {
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content:
-            "I couldn't reach the source service just now. Please try again in a moment or feel free to email Abhinav directly at abhinavnigam2207@gmail.com.",
+          content: error.data?.code === "TOO_MANY_REQUESTS"
+            ? "You’ve reached today’s five-question limit. Ask again after midnight UTC."
+            : "I couldn't reach the source service just now. Please try again in a moment or feel free to email Abhinav directly at abhinavnigam2207@gmail.com.",
         },
       ]);
     },

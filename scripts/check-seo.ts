@@ -2,12 +2,11 @@
 // Reads dist/public, prints every problem, and exits 1 if any check fails, so a broken page cannot deploy.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { SITE_ORIGIN as SITE } from "../shared/site-origin";
 
 const ROOT = path.resolve("dist/public");
-const SITE = "https://abhinavnigam.in";
-const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"];
-// js was 400 kB; raised to 420 for the life-list sections. The bundle holds every page, so the lasting fix is
-// splitting it per page (each page pre-built with its own chunk), which would bring this back under 400.
+const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended"];
+// Check each indexable page's own entry and preloads together.
 const BUDGET_KB = { js: 420, css: 90 };
 const TITLE = { min: 30, max: 60 };
 const DESCRIPTION = { min: 120, max: 160 };
@@ -46,7 +45,6 @@ else {
   const sitemap = read("sitemap.xml");
   for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemapUrls.push(match[1]);
   if (sitemapUrls.length === 0) fail("sitemap.xml", "lists no URLs");
-  if ((sitemap.match(/<lastmod>/g) ?? []).length !== sitemapUrls.length) fail("sitemap.xml", "every URL needs a lastmod");
   for (const url of sitemapUrls) {
     if (!url.startsWith(`${SITE}/`)) fail("sitemap.xml", `${url} is not on ${SITE}`);
     else if (!pages.has(url.slice(SITE.length))) fail("sitemap.xml", `${url} has no built page`);
@@ -58,7 +56,11 @@ else {
   const robots = read("robots.txt");
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail("robots.txt", "does not point to the sitemap");
   if (/^Disallow:\s*\/\s*$/m.test(robots)) fail("robots.txt", "blocks the whole site");
-  for (const bot of AI_CRAWLERS) if (!robots.includes(bot)) fail("robots.txt", `does not name the AI crawler ${bot}`);
+  const groups = robots.replaceAll("\r", "").split(/\n\s*\n/);
+  for (const bot of ["*", ...AI_CRAWLERS]) {
+    const group = groups.find(entry => entry.split("\n").includes(`User-agent: ${bot}`));
+    if (!group || !/^Allow: \/$/m.test(group) || !/^Disallow: \/api\/$/m.test(group)) fail("robots.txt", `incorrect crawl rules for ${bot}`);
+  }
 }
 
 for (const file of ["llms.txt", "llms-full.txt"]) {
@@ -67,7 +69,8 @@ for (const file of ["llms.txt", "llms-full.txt"]) {
     const text = read(file);
     if (!text.startsWith("# ")) fail(file, "must start with a '# Title' line");
     if (text.length < 300) fail(file, "is too short to be useful");
-    for (const url of text.matchAll(/\]\((https:\/\/abhinavnigam\.in[^)]*)\)/g)) {
+    for (const url of text.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+      if (!url[1].startsWith(`${SITE}/`)) continue;
       const target = url[1].slice(SITE.length);
       if (!pages.has(target) && !has(target)) fail(file, `links to ${url[1]}, which is not built`);
     }
@@ -171,12 +174,19 @@ for (const url of sitemapUrls) {
 
 // ---- Weight ---------------------------------------------------------------------------------------------------------
 
-const assets = path.join(ROOT, "assets");
-for (const [kind, budget] of Object.entries(BUDGET_KB)) {
-  const main = readdirSync(assets).find(name => name.startsWith("index-") && name.endsWith(`.${kind}`));
-  if (!main) { fail("assets", `no main .${kind} bundle`); continue; }
-  const size = Math.round(statSync(path.join(assets, main)).size / 1024);
-  if (size > budget) fail("assets", `${main} is ${size} kB, budget is ${budget} kB`);
+for (const [route, html] of pages) {
+  if (/name="robots" content="noindex/.test(html)) continue;
+  for (const [kind, budget] of Object.entries(BUDGET_KB)) {
+    const references = html.matchAll(new RegExp(`(?:src|href)="/((?:assets/)[^"/]+\\.${kind})"`, "g"));
+    const files = new Set([...references].map(match => match[1]));
+    if (!files.size) fail(route, `no initial .${kind} assets`);
+    let bytes = 0;
+    for (const file of files) {
+      if (has(file)) bytes += statSync(path.join(ROOT, file)).size;
+      else fail(route, `missing initial asset ${file}`);
+    }
+    if (bytes > budget * 1024) fail(route, `initial ${kind} is ${Math.round(bytes / 1024)} KiB, budget is ${budget} KiB`);
+  }
 }
 
 // ---- Report ---------------------------------------------------------------------------------------------------------

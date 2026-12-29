@@ -19,6 +19,8 @@ The previous build was a VS Code look-alike. It was visually busy, used very sma
 2. Every route in the client brief renders its own page.
 3. All copy is traceable to the CV or to published articles.
 4. Fast: text visible without waiting on JavaScript (prerendered HTML).
+5. Make the public portfolio easy to discover for frontend, full-stack, and forward deployed engineering searches. Connect those topics to work documented in the CV and writing.
+6. Keep Ask useful on the free Groq plan with five questions per visitor per day and answers about Abhinav grounded in the public knowledge file.
 
 ## Non-goals
 
@@ -42,7 +44,7 @@ The previous build was a VS Code look-alike. It was visually busy, used very sma
 ## Success metrics
 
 - All seven stories pass a manual check on desktop and at 375px.
-- Lighthouse performance and accessibility at 90 or above on `/`.
+- Target Lighthouse Performance of 99 or higher on desktop and mobile for launch pages. Audit the unfinished Bucket List and journals and report their scores separately.
 - Zero console errors.
 - Body text at 16px or larger.
 

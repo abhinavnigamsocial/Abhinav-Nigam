@@ -12,11 +12,11 @@
 | `/bucket-list/<country>/<city>/` | City story: cover, intro, facts, photos, highlights, next city | Full nav; back to the country |
 | `/google-refer` | Referral form | Full nav |
 | `/ask` and `ask.abhinavnigam.in/` | Ask Abhinav | Compact |
-| `/knowme` and `knowme.abhinavnigam.in/` | Link page | Compact |
+| `/knowme`, `linktree.abhinavnigam.in/`, and `knowme.abhinavnigam.in/` | Link page | Compact |
 | `/ide` | IDE shell (easter egg) | Own shell |
 | anything else | 404 | Full nav |
 
-`?site=main` on a subdomain root shows the main Home page.
+`?site=main` on the Ask and Know Me legacy subdomains shows the main Home page. The `linktree` root serves Know Me and preserves campaign query parameters. Its first two cards are Portfolio & experience and Work with me. Portfolio navigation uses the configured main site origin.
 
 ## Home sections, in order
 
@@ -24,12 +24,13 @@
 2. About: giant statement, two columns of copy.
 3. Capabilities: four giant uppercase lines, each with a pill holding a CV figure, then a button to Experience.
 4. Employers: wordmark grid.
-5. Experience: one row per employer (dates, company, role, summary, outcome).
-6. Skills: four plain lists.
-7. Writing: all posts, link to `/blog`.
-8. Contact: giant statement, button, links.
+5. Engineering focus: verified work relevant to frontend, full-stack, and forward deployed roles.
+6. Experience: one row per employer (dates, company, role, summary, outcome).
+7. Skills: four plain lists.
+8. Writing: all posts, link to `/blog`.
+9. Contact: giant statement, button, links.
 
-Header on every full page: brand and a Menu button. Menu opens a full-screen list of large links and closes on link click or Escape. Compact pages (Ask, Know Me) show brand and a link back to the portfolio.
+Header on every full page: brand and a Menu button. Menu opens a full-screen list of large links. Keyboard focus stays with the menu controls while it is open. Escape closes it and returns focus to the Menu button. Compact pages (Ask, Know Me) show brand and a link back to the portfolio.
 
 ## States
 
@@ -39,7 +40,7 @@ Header on every full page: brand and a Menu button. Menu opens a full-screen lis
 | Ideologies | n/a (static) | n/a | Two numbered lists of ten principles | n/a |
 | Bucket list | First visit: a door, "1826 or 2026", over the page (the page itself is pre-rendered in 2026). Whole-world map, routes draw themselves from India, X on each country, "?" on places still to find | Finer coastlines fetch on first zoom | Dived into a country: map flies in, panel lists its cities (or says the journal is not written), stamp recorded, "N of 14 discovered" updates. Picking a city flies in again and opens its page. India dives to its own places | Without canvas or script the ledger below lists every place. Reduced motion: no easing or route animation |
 | Home experience rows | Summary, outcome, stack | n/a | Observe.ai and Rapido have a closed "The full story" fold-out | n/a |
-| Referral | Form beside a fold-out FAQ (stacked under 1100px) | Status check on load; button reads "Sending…" while submitting | Thank-you message, form cleared | Field errors inline; server message shown on failure. The form renders open; only if the status check answers "not connected" does it show the email fallback and disable Submit |
+| Referral | Form beside a fold-out FAQ (stacked under 1100px) | Submit enables after the status check confirms availability. Button reads "Sending…" while submitting | Thank-you message, form cleared | Field errors inline; the email fallback remains visible and the form stays closed if the status check fails |
 | Ask | Heading, search box, four suggestions | "Looking through the notes" | Answer with sources | Inline message that the service is unavailable |
 | Know Me | n/a | n/a | Link list | n/a |
 
@@ -52,5 +53,5 @@ Header on every full page: brand and a Menu button. Menu opens a full-screen lis
 ## Edge cases
 
 - Unknown path returns HTTP 404 with the 404 page.
-- Ask rate limit returns a "please wait" message.
+- Ask allows five valid questions per visitor IP per UTC day. Closing or refreshing the chat does not reset the limit. At the limit, Ask displays when questions are available again.
 - JavaScript disabled: all pages except Ask chat and referral submit still read correctly.

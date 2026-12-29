@@ -1,5 +1,4 @@
 import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
-import { Link } from "wouter";
 import { profile } from "@/content/site";
 import { useEffect, useRef, useState } from "react";
 
@@ -39,8 +38,18 @@ export function PageMeta({ title, description }: { title: string; description: s
   return null;
 }
 
-export function SiteShell({ children, compact = false, portfolioLink = true, theme }: { children: React.ReactNode; compact?: boolean; portfolioLink?: boolean; theme?: string }) {
+export function SiteShell({ children, compact = false, portfolioLink = true, theme, portfolioOrigin = "", allLinksHref = "/knowme" }: {
+  children: React.ReactNode;
+  compact?: boolean;
+  portfolioLink?: boolean;
+  theme?: string;
+  portfolioOrigin?: string;
+  allLinksHref?: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const homeHref = `${portfolioOrigin}/${compact && !portfolioOrigin ? "?site=main" : ""}`;
 
   // The pages are prerendered, so the year in the HTML is the year of the last build. Write the visitor's current
   // year over it once the page is running, so the footer rolls over on 1 January without a rebuild.
@@ -58,7 +67,23 @@ export function SiteShell({ children, compact = false, portfolioLink = true, the
 
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButton.current?.focus({ preventScroll: true });
+      }
+      if (event.key === "Tab") {
+        const lastLink = menu.current?.querySelector<HTMLAnchorElement>("p a");
+        if (event.shiftKey && document.activeElement === menuButton.current && lastLink) {
+          event.preventDefault();
+          lastLink.focus();
+        } else if (!event.shiftKey && document.activeElement === lastLink) {
+          event.preventDefault();
+          menuButton.current?.focus();
+        }
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
@@ -81,30 +106,36 @@ export function SiteShell({ children, compact = false, portfolioLink = true, the
 
   return (
     <div className="site-frame" data-theme={theme}>
-      <header className="site-header">
+      <header className="site-header" inert={menuOpen}>
         <div className="header-inner">
-          <Link href={compact ? "/?site=main" : "/"} className="brand" aria-label="Abhinav Nigam, home">
+          <a href={homeHref} className="brand" aria-label="Abhinav Nigam, home">
             Abhinav Nigam
-          </Link>
+          </a>
         </div>
       </header>
       {/* Outside the header so it stacks above the open menu. */}
       {compact
-        ? portfolioLink && <a href="/?site=main" className="menu-button">Portfolio <ArrowUpRight size={16} aria-hidden="true" /></a>
+        ? portfolioLink && <a href={homeHref} className="menu-button">Portfolio <ArrowUpRight size={16} aria-hidden="true" /></a>
         : (
-          <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+          <button ref={menuButton} type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
             {menuOpen ? "Close" : "Menu"}
             <span className={`menu-icon ${menuOpen ? "is-open" : ""}`} aria-hidden="true" />
           </button>
         )}
       {!compact && (
-        <nav id="site-menu" className={`site-menu ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation" hidden={!menuOpen}>
+        <nav ref={menu} id="site-menu" className={`site-menu ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation" hidden={!menuOpen}>
           {/* A link to another page leaves the menu open: the browser swaps straight to the new page. Closing it first
               flashed the current page for a moment. Only a jump within this page needs the menu closed. */}
-          {navItems.map(item => <a key={item.label} href={item.href} onClick={() => { if (item.href.startsWith(`${window.location.pathname}#`)) setMenuOpen(false); }}>{item.label}</a>)}
+          {navItems.map(item => <a key={item.label} href={`${portfolioOrigin}${item.href}`} onClick={() => {
+            if (!portfolioOrigin && item.href.startsWith(`${window.location.pathname}#`)) {
+              setMenuOpen(false);
+              menuButton.current?.focus({ preventScroll: true });
+            }
+          }}>{item.label}</a>)}
           <p><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
         </nav>
       )}
+      <div className="site-body" inert={menuOpen}>
       {children}
       <button type="button" className={`to-top ${scrolled ? "is-visible" : ""}`} aria-label="Scroll to top" tabIndex={scrolled ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
         <ArrowUp size={18} aria-hidden="true" />
@@ -112,20 +143,21 @@ export function SiteShell({ children, compact = false, portfolioLink = true, the
       <footer className="site-footer">
         <div className="footer-inner">
           <nav className="footer-nav" aria-label="Footer">
-            {navItems.map(item => <a key={item.label} href={item.href}>{item.label}</a>)}
+            {navItems.map(item => <a key={item.label} href={`${portfolioOrigin}${item.href}`}>{item.label}</a>)}
           </nav>
           <div className="footer-meta">
             <span>© <span ref={yearRef} suppressHydrationWarning>{new Date().getFullYear()}</span> Abhinav Nigam</span>
             <span>Personal site. Views are my own, not my employer's.</span>
             <span className="footer-links">
-              <a href="/bucket-list">Bucket list</a>
-              <a href="/knowme">All links</a>
-              <a href="/ide">IDE mode</a>
+              <a href={`${portfolioOrigin}/bucket-list`}>Bucket list</a>
+              <a href={allLinksHref}>All links</a>
+              <a href={`${portfolioOrigin}/ide`}>IDE mode</a>
               <a href={`mailto:${profile.email}`}>Email</a>
             </span>
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

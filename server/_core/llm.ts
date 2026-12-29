@@ -57,6 +57,7 @@ export type ToolChoice =
 
 export type InvokeParams = {
   messages: Message[];
+  signal?: AbortSignal;
   /** How many times to retry a rate-limited or failed request. Defaults to 4. */
   maxRetries?: number;
   tools?: Tool[];
@@ -418,6 +419,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
       authorization: `Bearer ${ENV.llmApiKey}`,
     },
     body: JSON.stringify(payload),
+    signal: params.signal,
   }, params.maxRetries);
 
   if (!response.ok) {

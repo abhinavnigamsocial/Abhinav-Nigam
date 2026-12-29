@@ -54,8 +54,7 @@ Nigam). A brand-new repo pushed from it starts with only that history, so its Co
 
 What `netlify.toml` already sets up, nothing to click:
 - `/api/*` → the one serverless function (`netlify/functions/api.ts`: Express + tRPC; health, referrals, Ask).
-- Edge function `host-root` on `/`: serves `/ask/` at the root of `ask.abhinavnigam.in` and `/knowme/` at the root of
-  `knowme.abhinavnigam.in` (`?site=main` shows the normal home page).
+- Edge function `host-root` serves Ask at the root of `ask.abhinavnigam.in` and Know Me at the root of `linktree.abhinavnigam.in`. The `knowme.abhinavnigam.in` hostname still resolves to the same page when configured. `?site=main` is supported on Ask and the legacy Know Me hostname.
 - Redirects: `/experiences` → `/bucket-list/`; `www.abhinavnigam.in` → `abhinavnigam.in`.
 - Security headers (HSTS, CSP allowing only this site's scripts, frame and permissions policies) and cache rules
   (hashed assets and travel fonts cached for a year, coastline data for a week, pages always revalidated).
@@ -99,21 +98,30 @@ falls back across three Groq models.
 
 ## 5. Domain
 
+### Linktree launch on the existing `abhinav-n` project
+
+The Know Me routing update is live at `https://abhinav-n.netlify.app/knowme/` (deploy `6b32a42a7a985558c1515b18`). Netlify requires a primary custom domain before it accepts an alias on this project. Set `abhinavnigam.in` as the primary custom domain, then add `linktree.abhinavnigam.in` as a production alias. Keep DNS at Spaceship.
+
+Netlify rejected the primary assignment with `custom_domain is owned by another account`. The connected Netlify account has no visible site using the domain. Ask Netlify Support to release the claim, using its `verified-for-netlify` TXT verification process, before switching the website's DNS.
+
+In Spaceship's Advanced DNS Manager for `abhinavnigam.in`, add a CNAME with host `linktree` and target `abhinav-n.netlify.app` using the default TTL. Use the project-specific Netlify instructions for the apex and `www`; confirm any DNS ownership records in Netlify before creating them. After the alias resolves and Netlify serves HTTPS, verify that its root loads Know Me. Update the public link and canonical URLs only after the intended hosts work over HTTPS.
+
+The release branch contains two permanent redirects for the old Netlify host. The root goes to `https://abhinavnigam.in/` and `/knowme` (including `/knowme/`) goes to `https://linktree.abhinavnigam.in/`. Keep this branch out of the Netlify production branch until both destinations work over HTTPS and serve the expected pages. Then publish the release and check the two `Location` headers on the old host.
+
 Site configuration → **Domain management → Add a domain** → `abhinavnigam.in`, set as **primary**. Then add domain
-aliases `www.abhinavnigam.in`, `ask.abhinavnigam.in`, `knowme.abhinavnigam.in`.
+aliases `www.abhinavnigam.in`, `ask.abhinavnigam.in`, and `linktree.abhinavnigam.in`.
 
 DNS, either:
 - **Netlify DNS** (simplest): point the registrar's nameservers to the four Netlify gives; Netlify creates every
   record and the certificates; or
-- **Keep the registrar's DNS**: apex `abhinavnigam.in` → A record `75.2.60.5` (or ALIAS/ANAME to
-  `<site>.netlify.app` where supported); `www`, `ask`, `knowme` → CNAME `<site>.netlify.app`.
+- **Keep the registrar's DNS**: for the standard Netlify network, use an apex ALIAS to `apex-loadbalancer.netlify.com` or an A record to `75.2.60.5`. Use CNAME records to `<site>.netlify.app` for `www`, `linktree`, and any configured Ask alias. Use the project-specific targets shown in Netlify if they differ.
 
 HTTPS: Netlify issues the certificate once DNS resolves (Domain management → HTTPS → Verify DNS / Provision).
-The site's canonical URLs, sitemap and structured data already use `https://abhinavnigam.in`.
+After HTTPS is verified, update the site's canonical URLs, sitemap and structured data to use the public custom domains.
 
 ## 6. Verify on the domain
 Repeat step 4 on `https://abhinavnigam.in`, plus: `https://www.abhinavnigam.in` redirects to the bare domain;
-`https://ask.abhinavnigam.in` opens Ask; `https://knowme.abhinavnigam.in` opens Know Me. Then: Google Search Console
+`https://ask.abhinavnigam.in` opens Ask and `https://linktree.abhinavnigam.in` opens Know Me. Verify that the Know Me portfolio links use the configured main site origin. Then: Google Search Console
 and Bing Webmaster for `abhinavnigam.in`, submit `https://abhinavnigam.in/sitemap.xml`, run the Rich Results test.
 
 ## 7. Retire the old setup

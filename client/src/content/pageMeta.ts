@@ -1,8 +1,8 @@
 // One source for page titles and descriptions. Used by the pages (PageMeta) and by scripts/prerender.ts.
 export const pageMeta = {
   home: {
-    title: "Abhinav Nigam | Senior Software Engineer at Google",
-    description: "Abhinav Nigam is a Senior Software Engineer at Google with 12+ years building web platforms, design systems and engineering teams. Work, writing and contact.",
+    title: "Abhinav Nigam | Frontend & Full-Stack Engineering",
+    description: "Abhinav Nigam is a Senior Software Engineer at Google. Explore frontend architecture, full-stack product work, and delivery-partner integrations.",
   },
   blog: {
     title: "Writing on Frontend Architecture | Abhinav Nigam",

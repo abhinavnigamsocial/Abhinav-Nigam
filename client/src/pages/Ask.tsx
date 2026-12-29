@@ -1,9 +1,13 @@
 import { ArrowUpRight, ArrowUp, Search, X } from "lucide-react";
+import { createTRPCClient, httpLink, TRPCClientError } from "@trpc/client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
+import superjson from "superjson";
 import { PageMeta, SiteShell } from "@/components/site/SiteShell";
 import { pageMeta } from "@/content/pageMeta";
-import { trpc } from "@/lib/trpc";
+import type { AppRouter } from "../../../server/routers";
+
+const askClient = createTRPCClient<AppRouter>({ links: [httpLink({ url: "/api/trpc", transformer: superjson })] });
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -36,20 +40,21 @@ function withTransition(update: () => void) {
 export default function AskAbhinav() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const ask = trpc.assistant.ask.useMutation();
+  const [pending, setPending] = useState(false);
   const chatting = messages.length > 0;
-  // Bumped when the chat is closed, so a reply still in flight is not added to the next chat.
-  const session = useRef(0);
+  const request = useRef<AbortController | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (chatting) listEnd.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [chatting, messages.length, ask.isPending]);
+  }, [chatting, messages.length, pending]);
+
+  useEffect(() => () => { request.current?.abort(); }, []);
 
   const submit = (event?: FormEvent, question = draft) => {
     event?.preventDefault();
     const trimmed = question.trim();
-    if (!trimmed || ask.isPending) return;
+    if (!trimmed || request.current) return;
     // The whole session travels with each question (the server caps it at the last 20 turns).
     const prior = messages.slice(-20).map(message => ({ role: message.role, content: message.content.slice(0, 4000) }));
     const addQuestion = () => {
@@ -58,17 +63,31 @@ export default function AskAbhinav() {
     };
     if (chatting) addQuestion(); else withTransition(addQuestion);
 
-    const startedIn = session.current;
-    const reply = (message: ChatMessage) => { if (session.current === startedIn) setMessages(previous => [...previous, message]); };
-    ask.mutate({ question: trimmed, history: prior }, {
-      onSuccess: result => reply({ role: "assistant", content: result.answer, sources: result.sources }),
-      onError: () => reply({ role: "assistant", content: "I couldn't reach the source service just now. Please try again in a moment." }),
-    });
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    const reply = (message: ChatMessage) => {
+      if (!controller.signal.aborted) setMessages(previous => [...previous, message]);
+    };
+    void askClient.assistant.ask.mutate({ question: trimmed, history: prior }, { signal: controller.signal })
+      .then(result => reply({ role: "assistant", content: result.answer, sources: result.sources }))
+      .catch(error => reply({
+        role: "assistant",
+        content: error instanceof TRPCClientError && error.data?.code === "TOO_MANY_REQUESTS"
+          ? "You’ve reached today’s five-question limit. Ask again after midnight UTC."
+          : "I couldn't reach the source service just now. Please try again in a moment.",
+      }))
+      .finally(() => {
+        if (request.current !== controller) return;
+        request.current = null;
+        if (!controller.signal.aborted) setPending(false);
+      });
   };
 
   const closeChat = () => {
-    session.current += 1;
-    ask.reset();
+    request.current?.abort();
+    request.current = null;
+    setPending(false);
     withTransition(() => { setMessages([]); setDraft(""); });
   };
 
@@ -94,7 +113,7 @@ export default function AskAbhinav() {
                   </div>
                 </article>
               ))}
-              {ask.isPending && <div className="thinking-line" role="status" aria-label="Thinking"><span /><span /><span /></div>}
+              {pending && <div className="thinking-line" role="status" aria-label="Thinking"><span /><span /><span /></div>}
               <div ref={listEnd} />
             </div>
           ) : (
@@ -107,11 +126,11 @@ export default function AskAbhinav() {
           <form className="ask-form" onSubmit={event => submit(event)}>
             <label className="sr-only" htmlFor="ask-input">Ask Abhinav a question</label>
             <Search size={18} aria-hidden="true" />
-            <textarea id="ask-input" rows={1} maxLength={700} placeholder="Ask about work, tech or sci-fi" value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(); } }} disabled={ask.isPending} />
-            <button type="submit" aria-label="Send question" disabled={!draft.trim() || ask.isPending}><ArrowUp size={17} /></button>
+            <textarea id="ask-input" rows={1} maxLength={700} placeholder="Ask about work, tech or sci-fi" value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(); } }} disabled={pending} />
+            <button type="submit" aria-label="Send question" disabled={!draft.trim() || pending}><ArrowUp size={17} /></button>
           </form>
           {!chatting && <div className="prompt-grid" aria-label="Suggested questions">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => submit(undefined, prompt)}>{prompt}</button>)}</div>}
-          <p className="ask-disclaimer">An AI assistant answering from a small, cited source set. If a detail isn't in those sources, it should say so.</p>
+          <p className="ask-disclaimer">Five questions per day. Answers about Abhinav draw on his CV and public writing, including his work on frontend architecture, product integrations and engineering teams. You can also browse the <a className="inline-link" href="/blog/">articles</a> and <a className="inline-link" href="/#experience">career history</a>.</p>
         </section>
       </main>
     </SiteShell>

@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /.netlify/
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -18,5 +19,4 @@ User-agent: cohere-ai
 User-agent: CCBot
 Allow: /
 Disallow: /api/
-
-Sitemap: https://abhinavnigam.in/sitemap.xml
+Disallow: /.netlify/

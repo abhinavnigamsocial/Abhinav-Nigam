@@ -2,25 +2,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { answerAbhinavQuestion } from "./_core/abhinavRag";
-
-const assistantRequests = new Map<string, { startedAt: number; count: number }>();
-const ASSISTANT_WINDOW_MS = 5 * 60 * 1000;
-const ASSISTANT_REQUEST_LIMIT = 30;
-
-function allowAssistantRequest(ip: string) {
-  const now = Date.now();
-  const current = assistantRequests.get(ip);
-  if (!current || now - current.startedAt >= ASSISTANT_WINDOW_MS) {
-    assistantRequests.set(ip, { startedAt: now, count: 1 });
-    if (assistantRequests.size > 5000) {
-      for (const [key, value] of assistantRequests) if (now - value.startedAt >= ASSISTANT_WINDOW_MS) assistantRequests.delete(key);
-    }
-    return true;
-  }
-  if (current.count >= ASSISTANT_REQUEST_LIMIT) return false;
-  current.count += 1;
-  return true;
-}
+import { ENV } from "./_core/env";
 
 export const appRouter = router({
   assistant: router({
@@ -30,11 +12,15 @@ export const appRouter = router({
         history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(20).default([]),
       }))
       .mutation(async ({ input, ctx }) => {
-        // Behind Netlify the socket address is the proxy, so read the visitor address from its header.
-        const forwarded = ctx.req.headers["x-nf-client-connection-ip"] ?? ctx.req.headers["x-forwarded-for"];
-        const clientIp = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0].trim() || ctx.req.ip || "unknown";
-        if (!allowAssistantRequest(clientIp)) {
-          throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Please wait a few minutes before asking another question." });
+        const temporarilyUnavailable = "Ask Abhinav is temporarily unavailable. Please try again shortly.";
+        if (!ENV.llmApiKey) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: temporarilyUnavailable });
+        const quota = await ctx.askQuota(ctx.askVisitorIp).catch(() => {
+          console.error("Ask Abhinav quota storage is unavailable");
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: temporarilyUnavailable });
+        });
+        if (!quota.allowed) {
+          ctx.res.setHeader("Retry-After", String(quota.retryAfter));
+          throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "You’ve reached today’s five-question limit. Ask again after midnight UTC." });
         }
         try {
           return await answerAbhinavQuestion(input.question, input.history);
@@ -44,8 +30,8 @@ export const appRouter = router({
           const modelError = detail.match(/^LLM response error: ([a-z_]+)(?: \(([a-zA-Z0-9_.-]+)\))?(?: — (.*))?$/);
           const emptyCompletion = detail.startsWith("Assistant returned no completion text;") ? detail.slice("Assistant returned no completion text;".length).trim() : null;
           const category = upstreamStatus ? "upstream_http_error" : modelError ? "model_api_error" : detail.startsWith("Assistant returned no completion text") ? "empty_completion" : detail.startsWith("GROQ_API_KEY") ? "missing_service_key" : "runtime_error";
-          console.error("Ask Abhinav completion failed", JSON.stringify({ category, upstreamStatus, modelErrorCategory: modelError?.[1] ?? null, modelErrorCode: modelError?.[2] ?? null, modelErrorMessage: modelError?.[3]?.slice(0, 240) ?? null, emptyCompletion }));
-          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Ask Abhinav is temporarily unavailable. Please try again shortly." });
+          console.error("Ask Abhinav completion failed", JSON.stringify({ category, upstreamStatus, modelErrorCategory: modelError?.[1] ?? null, modelErrorCode: modelError?.[2] ?? null, emptyCompletion }));
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: temporarilyUnavailable });
         }
       }),
   }),

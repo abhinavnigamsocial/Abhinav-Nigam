@@ -2,22 +2,18 @@ import { createElement, type ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createServer } from "vite";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
-import superjson from "superjson";
+import { createServer, type Manifest } from "vite";
 import { pageMeta } from "../client/src/content/pageMeta";
 import { ideologies } from "../client/src/content/ideologies";
 import { referralFaq } from "../client/src/content/referralFaq";
-import { blogPosts, experiences, featuredWork, profile, skillGroups } from "../client/src/content/site";
+import { blogPosts, engineeringFocus, experiences, featuredWork, profile, skillGroups } from "../client/src/content/site";
 import { stories, storyMeta, travelsAreSample } from "../client/src/content/travels";
+import { SITE_ORIGIN as SITE } from "../shared/site-origin";
 
-const SITE = "https://abhinavnigam.in";
 // The ask. and knowme. subdomains serve the same pages; the main-domain paths are the canonical, indexable URLs.
 const ASK = `${SITE}/ask/`;
 const KNOWME = `${SITE}/knowme/`;
 const PERSON_ID = `${SITE}/#person`;
-const today = new Date().toISOString().slice(0, 10);
 
 type JsonLd = Record<string, unknown>;
 
@@ -57,7 +53,7 @@ const routePages: RoutePage[] = [
     path: "/", file: "home", meta: pageMeta.home, canonical: `${SITE}/`,
     jsonLd: [
       { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE}/#website`, name: profile.name, url: `${SITE}/`, inLanguage: "en", publisher: { "@id": PERSON_ID } },
-      { "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${SITE}/#profile`, url: `${SITE}/`, name: pageMeta.home.title, dateModified: today, mainEntity: person },
+      { "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${SITE}/#profile`, url: `${SITE}/`, name: pageMeta.home.title, mainEntity: person },
     ],
   },
   {
@@ -109,6 +105,9 @@ function llmsTxt(full: boolean) {
     "",
     `${profile.name} is a ${profile.role} at ${profile.company} with ${profile.experience} of experience. This is his personal website. Facts here come from his CV and published articles.`,
     "",
+    "## Engineering focus",
+    ...engineeringFocus.map(area => `- ${area.title}: ${area.detail}`),
+    "",
     "## Pages",
     `- [Portfolio](${SITE}/): role, experience, selected work, skills and contact`,
     `- [Writing](${SITE}/blog/): articles on frontend architecture and JavaScript`,
@@ -155,12 +154,10 @@ async function main() {
     logLevel: "error",
   });
   try {
-    const [{ default: App }, trpcModule] = await Promise.all([
-      vite.ssrLoadModule("/src/App.tsx"),
-      vite.ssrLoadModule("/src/lib/trpc.ts"),
-    ]);
-    const { trpc } = trpcModule as { trpc: { Provider: unknown; createClient: (options: unknown) => unknown } };
+    const { default: App, resolvePage } = await vite.ssrLoadModule("/src/App.tsx");
+    const manifest: Manifest = JSON.parse(await readFile(path.resolve("dist/public/.vite/manifest.json"), "utf8"));
     let builtTemplate = await readFile(path.resolve("dist/public/index.html"), "utf8");
+    builtTemplate = builtTemplate.replaceAll('content="/abhinav.jpg"', `content="${SITE}/abhinav.jpg"`);
     if (!builtTemplate.includes('<div id="root"></div>')) throw new Error("Built HTML root marker is missing");
     // The stylesheets are written into each page rather than linked: a linked stylesheet holds up the first
     // paint for one more round trip to the server, which on a phone costs more than the few extra kilobytes.
@@ -186,14 +183,26 @@ async function main() {
     await mkdir(destination, { recursive: true });
 
     for (const page of routePages) {
-      const queryClient = new QueryClient();
-      const trpcClient = trpc.createClient({ links: [httpBatchLink({ url: "http://localhost/api/trpc", transformer: superjson })] });
-      const app = createElement(
-        trpc.Provider as Parameters<typeof createElement>[0],
-        { client: trpcClient, queryClient } as never,
-        createElement(QueryClientProvider, { client: queryClient }, createElement(App as ComponentType<{ ssrPath?: string }>, { ssrPath: page.path })),
-      );
-      const markup = renderToString(app);
+      const route = resolvePage(page.path);
+      const preloadPaths = new Set<string>();
+      const collectImports = (key: string) => {
+        const chunk = manifest[key];
+        if (!chunk) throw new Error(`Missing build manifest entry for ${key}`);
+        const href = `/${chunk.file}`;
+        if (preloadPaths.has(href)) return;
+        preloadPaths.add(href);
+        for (const dependency of chunk.imports ?? []) collectImports(dependency);
+      };
+      // Rollup may emit a named shared chunk when a route module is also imported by another page.
+      const routeChunk = manifest[route.source] ? route.source : Object.keys(manifest).find(key =>
+        manifest[key].isDynamicEntry && manifest[key].name === path.basename(route.source, ".tsx"));
+      if (!routeChunk) throw new Error(`Missing build manifest entry for ${route.source}`);
+      collectImports(routeChunk);
+      const modulePreloads = [...preloadPaths].filter(href => !builtTemplate.includes(`href="${href}"`))
+        .map(href => `    <link rel="modulepreload" crossorigin href="${href}" />`);
+      const markup = page.path === "/ide" ? "" : renderToString(createElement(App as ComponentType<{ Page: ComponentType }>, {
+        Page: (await route.load()).default,
+      }));
       const { title, description } = page.meta;
       let html = builtTemplate.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
       html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
@@ -207,6 +216,7 @@ async function main() {
         `    <meta property="og:url" content="${page.canonical}" />`,
         `    <meta name="robots" content="${page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"}" />`,
         ...(page.jsonLd ?? []).map(jsonLdTag),
+        ...modulePreloads,
         // The era script comes first: it must run before the stylesheet it steers is applied to anything.
         ...(isTravel(page.path) ? [`    <script src="/travel/era.js"></script>`, ...travelStylesheets.map(href => `    ${inline(travelCss.get(href)!, href)}`)] : []),
         ...(isMap(page.path) ? mapPreloads : []),
@@ -223,8 +233,10 @@ async function main() {
     }
 
     const indexable = routePages.filter(page => !page.noindex);
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(page => `  <url><loc>${page.canonical}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(page => `  <url><loc>${page.canonical}</loc></url>`).join("\n")}\n</urlset>\n`;
+    const robots = await readFile(path.resolve("client/public/robots.txt"), "utf8");
     await writeFile(path.resolve("dist/public/sitemap.xml"), sitemap, "utf8");
+    await writeFile(path.resolve("dist/public/robots.txt"), `${robots.trimEnd()}\n\nSitemap: ${SITE}/sitemap.xml\n`, "utf8");
     await writeFile(path.resolve("dist/public/llms.txt"), llmsTxt(false), "utf8");
     await writeFile(path.resolve("dist/public/llms-full.txt"), llmsTxt(true), "utf8");
 

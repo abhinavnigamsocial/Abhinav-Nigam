@@ -1,6 +1,6 @@
 # Abhinav Nigam — personal website
 
-Source of **abhinavnigam.in** (preview: https://abhinav-n.netlify.app): portfolio, writing, ideologies, a Google
+Source of the [live portfolio](https://abhinav-n.netlify.app), with `abhinavnigam.in` planned: writing, ideologies, a Google
 referral page, the **Ask Abhinav** chatbot and an interactive **bucket list / travel journal**.
 
 React 19 · TypeScript · Vite · Express + tRPC (one Netlify function) · every route pre-rendered to static HTML.
@@ -19,6 +19,7 @@ pnpm dev              # http://localhost:3000
 | `pnpm check` | TypeScript |
 | `pnpm test` | unit tests |
 | `pnpm test:e2e` | browser tests against the built site (run `pnpm build` first) |
+| `pnpm test:lighthouse` | mobile and desktop audits against `http://localhost:3100` (run the built server first) |
 | `pnpm knowledge` | rebuild the chatbot's knowledge from `shared/knowledge.md` |
 
 ## Environment
@@ -26,6 +27,7 @@ pnpm dev              # http://localhost:3000
 Set in `.env` locally and in Netlify's environment settings (never in git):
 
 - `GROQ_API_KEY` — the chatbot (Groq)
+- `ASK_QUOTA_SECRET` — optional separate secret for pseudonymous quota keys; defaults to the Groq credential
 - `REFERRAL_SCRIPT_URL`, `REFERRAL_SCRIPT_SECRET` — the referral form's Google Apps Script (see `docs/referral-sheet/`)
 
 ## Docs

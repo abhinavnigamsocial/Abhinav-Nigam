@@ -1,10 +1,10 @@
 import express, { type Express } from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "../routers";
-import { createContext } from "./context";
+import { createLocalAskQuota, normalizeVisitorIp, type AskQuota } from "./askQuota";
 import { referralsReady, submitReferral } from "./referrals";
 
-export function createApiApp(): Express {
+export function createApiApp({ askQuota = createLocalAskQuota(), netlify = false }: { askQuota?: AskQuota; netlify?: boolean } = {}): Express {
   const app = express();
 
   app.use((req, res, next) => {
@@ -36,7 +36,17 @@ export function createApiApp(): Express {
       res.set("Cache-Control", "no-store");
       next();
     },
-    createExpressMiddleware({ router: appRouter, createContext }),
+    createExpressMiddleware({
+      router: appRouter,
+      createContext: ({ req, res }) => ({
+        req,
+        res,
+        askQuota,
+        askVisitorIp: (netlify ? normalizeVisitorIp(req.get("x-nf-client-connection-ip")) : undefined)
+          ?? normalizeVisitorIp(req.ip)
+          ?? "unknown",
+      }),
+    }),
   );
   app.use("/api", (_req, res) => res.set("Cache-Control", "no-store").status(404).json({ error: "Not found" }));
 

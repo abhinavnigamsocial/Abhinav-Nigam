@@ -1,6 +1,6 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { experiences, featuredWork, profile, skillGroups } from "@/content/site";
+import { engineeringFocus, experiences, featuredWork, profile, skillGroups } from "@/content/site";
 import { Lens } from "@/components/site/Lens";
 import { PageMeta, PillLink, SectionHeading, SiteShell } from "@/components/site/SiteShell";
 import { pageMeta } from "@/content/pageMeta";
@@ -149,7 +149,7 @@ export default function Home() {
           <div className="wrap">
             <div className="hero-head">
               <div>{roleLine}<h1 className="hero-title" data-lens>I engineer products,<br />platforms and teams.</h1></div>
-              <img className="hero-photo" src="/abhinav.webp" alt="Abhinav Nigam" width="400" height="400" />
+              <img className="hero-photo" src="/abhinav.webp" alt="Abhinav Nigam" width="400" height="400" fetchPriority="high" />
             </div>
             <WorkSlider />
           </div>
@@ -171,6 +171,18 @@ export default function Home() {
           <ul className="mega">
             {capabilities.map(item => <li key={item.line}>{item.line} <span className="pill">{item.pill}</span><span className="mega-back">{item.detail}</span></li>)}
           </ul>
+        </section>
+
+        <section className="content-section wrap" id="engineering">
+          <h2 className="statement">Engineering focus</h2>
+          <div className="row-list">
+            {engineeringFocus.map(area => (
+              <article className="row" key={area.title}>
+                <h3>{area.title}</h3>
+                <div className="row-body"><p>{area.detail}</p></div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="content-section wrap" id="experience">
