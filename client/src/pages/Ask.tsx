@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import superjson from "superjson";
 import { PageMeta, SiteShell } from "@/components/site/SiteShell";
 import { pageMeta } from "@/content/pageMeta";
+import { SITE_ORIGIN } from "@shared/site-origin";
 import type { AppRouter } from "../../../server/routers";
 
 const askClient = createTRPCClient<AppRouter>({ links: [httpLink({ url: "/api/trpc", transformer: superjson })] });
@@ -92,7 +93,7 @@ export default function AskAbhinav() {
   };
 
   return (
-    <SiteShell compact portfolioLink={false}>
+    <SiteShell portfolioOrigin={SITE_ORIGIN}>
       <PageMeta {...pageMeta.ask} />
       <main className="ask-page">
         {chatting && (

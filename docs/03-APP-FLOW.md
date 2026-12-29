@@ -11,7 +11,7 @@
 | `/bucket-list/<country>/` | Country story: cover, intro, facts, city cards | Full nav; back to the globe |
 | `/bucket-list/<country>/<city>/` | City story: cover, intro, facts, photos, highlights, next city | Full nav; back to the country |
 | `/google-refer` | Referral form | Full nav |
-| `/ask` and `ask.abhinavnigam.in/` | Ask Abhinav | Compact |
+| `/ask` and `ask.abhinavnigam.in/` | Ask Abhinav | Full |
 | `/knowme`, `linktree.abhinavnigam.in/`, and `knowme.abhinavnigam.in/` | Link page | Compact |
 | `/ide` | IDE shell (easter egg) | Own shell |
 | anything else | 404 | Full nav |
@@ -30,7 +30,7 @@
 8. Writing: all posts, link to `/blog`.
 9. Contact: giant statement, button, links.
 
-Header on every full page: brand and a Menu button. Menu opens a full-screen list of large links. Keyboard focus stays with the menu controls while it is open. Escape closes it and returns focus to the Menu button. Compact pages (Ask, Know Me) show brand and a link back to the portfolio.
+Header on every full page: brand and a Menu button. Menu opens a full-screen list of large links. Keyboard focus stays with the menu controls while it is open. Escape closes it and returns focus to the Menu button. Know Me uses a compact header with the brand linking back to the portfolio.
 
 ## States
 
@@ -48,6 +48,7 @@ Header on every full page: brand and a Menu button. Menu opens a full-screen lis
 
 - Header nav: in-page anchors on Home, page links elsewhere.
 - Ask: suggestion click or Enter submits; Shift+Enter adds a line.
+- Ask keeps the Menu button fixed before, during, and after a chat. The portrait and close button sit beside Menu on desktop and below it on phones.
 - Referral: submit validates file type (PDF, DOC, DOCX) and size (4 MB) before any request. Previous companies are picked from a dropdown and shown as removable chips.
 
 ## Edge cases

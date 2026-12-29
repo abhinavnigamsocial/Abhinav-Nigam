@@ -30,6 +30,7 @@ The client Netlify project has the production environment variables and passed h
 - Google Search Console accepted a homepage indexing request. The six-URL sitemap is at `https://abhinavnigam.in/sitemap.xml`.
 - Mobile Know Me uses prerendered links and a static background. It loads the interactive shell on scroll or focus. The homepage skips offscreen rendering work and pauses animations when their sections are out of view. Netlify's public badge is disabled on the client project.
 - Know Me isolates the static haze and WebGL canvas below its content. `e2e/knowme.e2e.ts` checks the background layers on desktop and phone so the gradients do not wash out the text or cards when the shared site wrapper changes.
+- Ask uses the full site menu throughout the chat. Its portrait and close button sit beside Menu on desktop and on a separate row on phones. `e2e/ask.e2e.ts` checks that both controls stay clear of Menu and that Escape restores menu focus.
 
 ---
 

@@ -21,6 +21,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; color-scheme: light; }
 body { background: var(--m-paper); }
 
 .site-frame {
+  --m-header-right: max(var(--m-pad), calc((100vw - 1360px) / 2 + var(--m-pad)));
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -85,7 +86,7 @@ body { background: var(--m-paper); }
 .site-frame .brand { font-family: var(--m-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.05em; }
 /* The brand scrolls away; the menu button stays. */
 .site-frame .menu-button {
-  position: fixed; top: 22px; right: max(var(--m-pad), calc((100vw - 1360px) / 2 + var(--m-pad))); z-index: 41;
+  position: fixed; top: 22px; right: var(--m-header-right); z-index: 41;
   display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; border-radius: 999px;
   background: rgb(255 255 255 / 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--m-line);
   font-size: 0.95rem; font-weight: 500; transition: border-color 200ms;
@@ -378,9 +379,9 @@ body { background: var(--m-paper); }
 /* In a chat the input stays within reach at the bottom of the screen. */
 .site-frame .ask-content.has-messages .ask-form { position: sticky; bottom: 20px; background: var(--m-surface); box-shadow: 0 0 0 10px var(--m-paper), 0 -18px 28px 10px var(--m-paper); }
 
-/* Once a chat starts, the photo and title settle into this pill at the top right, with the control to end the chat. */
+/* Reserve the Menu button's corner and let the open navigation cover the chat controls. */
 .site-frame .ask-chip {
-  position: fixed; top: 22px; right: max(var(--m-pad), calc((100vw - 1360px) / 2 + var(--m-pad))); z-index: 41;
+  position: fixed; top: 22px; right: calc(var(--m-header-right) + 8rem); z-index: 25;
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 5px 5px 6px; border-radius: 999px;
   background: rgb(255 255 255 / 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--m-line);
 }
@@ -495,9 +496,10 @@ body { background: var(--m-paper); }
   /* Phones: back-to-top sits bottom right, under the thumb. It hides during a chat, where the send button lives there. */
   .site-frame .to-top { left: auto; right: 16px; bottom: 18px; }
   .site-frame:has(.ask-content.has-messages) .to-top { display: none; }
-  .site-frame .ask-chip { top: 14px; }
+  .site-frame .ask-chip { top: 66px; right: var(--m-header-right); }
+  .site-frame .ask-content.has-messages { padding-top: 60px; }
   .site-frame .ask-chip h1, .site-frame .ask-chip button span { display: none; }
-  .site-frame .ask-chip button { padding: 0 10px; margin-left: 0; }
+  .site-frame .ask-chip button { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 10px; margin-left: 0; }
   :root { --m-pad: 20px; }
   .site-frame .header-inner { min-height: 72px; }
   .site-frame .menu-button { top: 14px; }
