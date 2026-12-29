@@ -10,10 +10,9 @@ export function Aurora() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // The picture is all soft gradients, so half resolution is enough and keeps it cheap. On phones the browser
-    // bar slides away while scrolling, which changes the window height on every frame; re-sizing the canvas each
-    // time made scrolling stutter, so only a change in width (rotation, window resize) counts.
+    const animated = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (!animated.matches) return undefined;
+    // The picture is all soft gradients, so half resolution is enough and keeps it cheap.
     const measure = () => [Math.max(1, Math.round(window.innerWidth / 2)), Math.max(1, Math.round(window.screen.height / 2))] as const;
     let sizedForWidth = window.innerWidth;
     let control: AuroraControl | null = null;
@@ -27,14 +26,14 @@ export function Aurora() {
         const worker = new Worker(new URL("./aurora.worker.ts", import.meta.url), { type: "module" });
         const offscreen = canvas.transferControlToOffscreen();
         worker.onmessage = (event: MessageEvent<{ live: boolean }>) => { if (event.data.live) canvas.classList.add("is-live"); else worker.terminate(); };
-        worker.postMessage({ type: "start", canvas: offscreen, width, height, still }, [offscreen]);
+        worker.postMessage({ type: "start", canvas: offscreen, width, height, still: false }, [offscreen]);
         control = {
           size: (w, h) => worker.postMessage({ type: "size", width: w, height: h }),
           pointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
           stop: () => worker.terminate(),
         };
       } else {
-        control = paintAurora(canvas, still);
+        control = paintAurora(canvas, false);
         if (!control) return;
         control.size(width, height);
         canvas.classList.add("is-live");

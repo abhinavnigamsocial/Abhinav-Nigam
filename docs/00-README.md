@@ -65,6 +65,7 @@ New here (person or Claude)? Start with [`../CLAUDE.md`](../CLAUDE.md) and [08 �
 | 2026-12-28 | Hold the release with the old Netlify homepage and Know Me redirects until both custom destinations serve the expected pages over HTTPS | Locked |
 | 2026-12-28 | Ask allows five questions per visitor IP per UTC day, persisted on Netlify. Lighthouse Performance target is 99 on desktop and mobile for launch pages. Audit the sample travel section separately | Locked |
 | 2026-12-29 | Both custom destinations passed HTTPS verification. Use `https://abhinavnigam.in` for portfolio navigation, canonical URLs, the sitemap, and crawler-visible files. Publish the old homepage and Know Me redirects | Locked |
+| 2026-12-29 | Keep Know Me's mobile background static, and pause the portfolio slider and logo motion while offscreen. Keep the same page content and navigation | Locked |
 | — | Travel journals, India places and life-list items are placeholders (`travelsAreSample`, `lifeListIsSample`); travel pages noindex until the client's content replaces them | **Open, client to supply** |
 | — | OG/social image hosted on own domain | **Open, asset needed** |
 | — | Client sign-off on every metric and claim shown | **Open** |

@@ -15,3 +15,23 @@ test("Know Me leads with portfolio and contact, and sends portfolio links to the
   await expect(page.getByRole("link", { name: "Abhinav Nigam, home" })).toHaveAttribute("href", `${portfolioOrigin}/`);
   await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Writing" })).toHaveAttribute("href", `${portfolioOrigin}/blog`);
 });
+
+test("Know Me keeps its links ready and starts the touch shell on scroll", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Fine pointers start the interactive shell on load");
+  const applicationRequests: string[] = [];
+  page.on("request", request => {
+    if (request.resourceType() === "script" && /\/assets\/index-[\w-]+\.js$/.test(request.url())) {
+      applicationRequests.push(request.url());
+    }
+  });
+  await page.goto("/knowme/", { waitUntil: "load" });
+  await expect(page.getByRole("link", { name: "Abhinav Nigam, home" })).toHaveAttribute("href", `${portfolioOrigin}/`);
+  expect(applicationRequests).toHaveLength(0);
+
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  const backToTop = page.getByRole("button", { name: "Scroll to top" });
+  await expect(backToTop).toHaveAttribute("tabindex", "0");
+  await expect(page.locator(".aurora")).not.toHaveClass(/is-live/);
+  await backToTop.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

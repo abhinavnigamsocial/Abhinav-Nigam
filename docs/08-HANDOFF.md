@@ -26,7 +26,9 @@ The client Netlify project has the production environment variables and passed h
 
 - The client Netlify project `abhinavnigamin` deploys from `abhinavnigam2207/abhinavnigam.in` on `main`. Its primary domain is `https://abhinavnigam.in/` and `https://linktree.abhinavnigam.in/` serves Know Me. Spaceship manages DNS. Both URLs passed HTTPS and page checks.
 - The shared origin points to `https://abhinavnigam.in`. Know Me's name, portfolio card, and footer use the custom domain. The production build uses it for the sitemap, canonical URLs, and AI profiles.
-- Publish the old homepage and Know Me redirects on `abhinav-n`. Verify both permanent redirects, the client domain pages, and the Know Me name link after the Netlify builds publish.
+- The old `abhinav-n` homepage and both spellings of its Know Me path return permanent redirects. The Know Me name link takes visitors directly to the main custom domain.
+- Google Search Console accepted a homepage indexing request. The six-URL sitemap is at `https://abhinavnigam.in/sitemap.xml`.
+- Mobile Know Me uses prerendered links and a static background. It loads the interactive shell on scroll or focus. The homepage skips offscreen rendering work and pauses animations when their sections are out of view. Netlify's public badge is disabled on the client project.
 
 ---
 

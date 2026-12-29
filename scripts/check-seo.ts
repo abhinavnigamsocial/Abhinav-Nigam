@@ -177,7 +177,7 @@ for (const url of sitemapUrls) {
 for (const [route, html] of pages) {
   if (/name="robots" content="noindex/.test(html)) continue;
   for (const [kind, budget] of Object.entries(BUDGET_KB)) {
-    const references = html.matchAll(new RegExp(`(?:src|href)="/((?:assets/)[^"/]+\\.${kind})"`, "g"));
+    const references = html.matchAll(new RegExp(`(?:src|href|data-entry)="/([^"?#]+\\.${kind})"`, "g"));
     const files = new Set([...references].map(match => match[1]));
     if (!files.size) fail(route, `no initial .${kind} assets`);
     let bytes = 0;

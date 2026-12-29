@@ -173,6 +173,11 @@ async function main() {
     const fontPreloads = [...new Set(mainCssText.match(/\/assets\/[^)"']+\.woff2/g) ?? [])]
       .map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("");
     builtTemplate = builtTemplate.replace(mainCss[0], fontPreloads + inline(mainCssText, mainCss[1]));
+    const appScript = /<script type="module" crossorigin src="(\/assets\/index-[^"]+\.js)"><\/script>/;
+    if (!appScript.test(builtTemplate)) throw new Error("Built application script is missing");
+    const knowMeTemplate = builtTemplate
+      .replace(appScript, '<script defer src="/knowme-start.js" data-entry="$1"></script>')
+      .replace(/^\s*<link rel="modulepreload"[^>]+>\s*$/gm, "");
     const travelCss = new Map(await Promise.all(travelStylesheets.map(async href => [href, await readFile(path.resolve("dist/public", href.slice(1)), "utf8")] as const)));
     // The map is drawn by code that is loaded on demand, from a coastline file. Left alone, both are asked
     // for only after the main script has run; named in <head>, they come down beside it.
@@ -204,7 +209,8 @@ async function main() {
         Page: (await route.load()).default,
       }));
       const { title, description } = page.meta;
-      let html = builtTemplate.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
+      const template = page.path === "/knowme" ? knowMeTemplate : builtTemplate;
+      let html = template.replace('<div id="root"></div>', `<div id="root">${markup}</div>`);
       html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
       html = html.replace(/<meta name="description"[^>]*\/?\s*>/, `<meta name="description" content="${escapeHtml(description)}" />`);
       html = html.replace(/<meta property="og:title"[^>]*\/?\s*>/, `<meta property="og:title" content="${escapeHtml(title)}" />`);
@@ -216,7 +222,7 @@ async function main() {
         `    <meta property="og:url" content="${page.canonical}" />`,
         `    <meta name="robots" content="${page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"}" />`,
         ...(page.jsonLd ?? []).map(jsonLdTag),
-        ...modulePreloads,
+        ...(page.path === "/knowme" ? [] : modulePreloads),
         // The era script comes first: it must run before the stylesheet it steers is applied to anything.
         ...(isTravel(page.path) ? [`    <script src="/travel/era.js"></script>`, ...travelStylesheets.map(href => `    ${inline(travelCss.get(href)!, href)}`)] : []),
         ...(isMap(page.path) ? mapPreloads : []),

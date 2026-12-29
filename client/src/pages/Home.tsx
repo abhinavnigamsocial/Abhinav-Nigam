@@ -23,6 +23,7 @@ const roleLine = <p className="eyebrow"><span className="status-dot" /> Senior S
 
 function WorkSlider() {
   const track = useRef<HTMLDivElement>(null);
+  const inView = useInView(track);
   const resetTimer = useRef(0);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -38,7 +39,7 @@ function WorkSlider() {
   // the track jumps back to the real first card, which looks identical, so the loop never rewinds.
   // Stops while the pointer or keyboard focus is on the slider, in background tabs, and for reduced-motion users.
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       const el = track.current;
       if (!el || document.hidden) return;
@@ -51,7 +52,7 @@ function WorkSlider() {
       }
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [paused, count]);
+  }, [inView, paused, count]);
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   return (
@@ -93,11 +94,13 @@ const employerLogos: { name: string; src: string; width: number; size: number; f
 
 // Every few seconds two company logos flip out, trade places and flip back in.
 function EmployerGrid() {
+  const grid = useRef<HTMLUListElement>(null);
+  const inView = useInView(grid);
   const [logos, setLogos] = useState(employerLogos);
   const [flipping, setFlipping] = useState<number[]>([]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const count = employerLogos.length;
     let swap = 0;
     const timer = window.setInterval(() => {
@@ -111,11 +114,11 @@ function EmployerGrid() {
         setFlipping([]);
       }, 400);
     }, 3000);
-    return () => { window.clearInterval(timer); window.clearTimeout(swap); };
-  }, []);
+    return () => { window.clearInterval(timer); window.clearTimeout(swap); setFlipping([]); };
+  }, [inView]);
 
   return (
-    <ul className="employers">
+    <ul className="employers" ref={grid}>
       {logos.map((logo, index) => (
         <li key={index}>
           <span className={`${flipping.includes(index) ? "is-flipping" : ""}${logo.fill ? " is-filled" : ""}`.trim() || undefined} style={logo.fill ? { background: logo.fill } : undefined}>
@@ -125,6 +128,18 @@ function EmployerGrid() {
       ))}
     </ul>
   );
+}
+
+function useInView(target: { current: Element | null }) {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const element = target.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.1 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target]);
+  return inView;
 }
 
 export default function Home() {

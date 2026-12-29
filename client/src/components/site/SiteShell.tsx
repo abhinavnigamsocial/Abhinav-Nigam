@@ -95,8 +95,13 @@ export function SiteShell({ children, compact = false, portfolioLink = true, the
     let frame = 0;
     const measure = () => {
       frame = 0;
+      const offset = window.scrollY;
+      if (offset === 0) {
+        setScrolled(false);
+        return;
+      }
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(scrollable > 0 && window.scrollY / scrollable >= 0.4);
+      setScrolled(scrollable > 0 && offset / scrollable >= 0.4);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
