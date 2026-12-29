@@ -6,21 +6,27 @@ how it works, how to run and ship it, and what is still open. Read with `CLAUDE.
 
 ## 2026-12-28 release updates
 
-- The official host for search is `https://abhinav-n.netlify.app` until the custom domain is connected and verified. The canonical origin in `shared/site-origin.ts` drives metadata, structured data, sitemap, `robots.txt`, the plain-text AI profile, and the Know Me links to the main portfolio.
+- The canonical origin in `shared/site-origin.ts` drives metadata, structured data, the sitemap, `robots.txt`, the plain-text AI profile, and the Know Me links to the main portfolio. The release used the original Netlify URL until the custom domains passed HTTPS verification.
 - Home describes verified work relevant to frontend, full-stack, and forward deployed roles. The employment title remains Senior Software Engineer at Google.
 - Vite splits pages into separate modules. The client hydrates the existing HTML on normal portfolio and journal pages. The map and legacy IDE keep their browser-specific startup.
 - Netlify Blobs enforces five Ask questions per visitor IP per UTC day. Ask treats browser-supplied chat history as untrusted and checks profile citations against the selected sources. The third Groq fallback is `qwen/qwen3.8-27b`.
 - Run `pnpm test:lighthouse` against the built preview at `http://localhost:3100` for mobile and desktop scores. Sample travel pages remain out of the search index while the client prepares final content.
 - Published directly to Netlify as deploy `6b32787eba59fce095b30048`. Verified the live canonical profile, sitemap, crawler rules, health endpoint, referral readiness, and a Groq reply with a matching CV source. The hosted draft returned HTTP 429 with a retry time on the sixth request.
 - Published the Know Me update as Netlify deploy `6b32a42a7a985558c1515b18` and verified the live portfolio-to-Know-Me round trip. Netlify requires a primary custom domain before it will add `linktree.abhinavnigam.in` as an alias. The client's DNS is hosted by Spaceship.
-- Staged the old Netlify homepage and Know Me redirects in `netlify.toml` for `release/custom-domain`. Netlify's local matcher verified the `301` status and destinations, and the API rewrite still works. The production build and all 28 unit tests passed. The client has opened a Netlify support request to release the main domain. Keep this branch out of `main` until both custom hosts resolve, have valid HTTPS, and serve the intended pages.
+- Staged the old Netlify homepage and Know Me redirects in `netlify.toml` for `release/custom-domain`. Netlify's local matcher verified the `301` status and destinations, and the API rewrite still works. The production build and all 28 unit tests passed. The redirect release was held until both custom destinations passed HTTPS verification.
 - Chrome checks covered all 60 built routes and the 404 page at phone and desktop widths. Lighthouse ran 120 route and device combinations. The six indexable pages reached 99–100 Performance and 100 Accessibility in verified runs. The unfinished travel map and legacy IDE still fall below the mobile performance target. The IDE also has contrast issues and undersized desktop controls.
 
 ## Client GitHub release
 
 This release applies the portfolio changes from `ZAiRO26/Abhinav-Portfolio-2026` commit `b209e5f` on top of the client repositories' shared `main` commit `96a615f`. Use the same `release/custom-domain` commit in `abhinavnigam2207/abhinavnigam.in` and `abhinavnigamsocial/Abhinav-Nigam`. The commit uses `[skip netlify]` so the branch pushes do not trigger a Netlify deploy.
 
-The next step is to verify the client Netlify project is linked to `abhinavnigam2207/abhinavnigam.in`, copy the required environment variables in Netlify, and validate the client deployment before changing production. Publish the redirects on the old project only after both custom hostnames work over HTTPS and serve the intended pages.
+The client Netlify project has the production environment variables and passed health, Ask, and referral readiness checks on its Netlify URL.
+
+## 2026-12-29 custom domain cutover
+
+- The client Netlify project `abhinavnigamin` deploys from `abhinavnigam2207/abhinavnigam.in` on `main`. Its primary domain is `https://abhinavnigam.in/` and `https://linktree.abhinavnigam.in/` serves Know Me. Spaceship manages DNS. Both URLs passed HTTPS and page checks.
+- The shared origin points to `https://abhinavnigam.in`. Know Me's name, portfolio card, and footer use the custom domain. The production build uses it for the sitemap, canonical URLs, and AI profiles.
+- Publish the old homepage and Know Me redirects on `abhinav-n`. Verify both permanent redirects, the client domain pages, and the Know Me name link after the Netlify builds publish.
 
 ---
 

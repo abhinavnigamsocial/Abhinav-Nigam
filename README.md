@@ -1,6 +1,6 @@
 # Abhinav Nigam — personal website
 
-Source of the [live portfolio](https://abhinav-n.netlify.app), with `abhinavnigam.in` planned: writing, ideologies, a Google
+Source of the [live portfolio](https://abhinavnigam.in): writing, ideologies, a Google
 referral page, the **Ask Abhinav** chatbot and an interactive **bucket list / travel journal**.
 
 React 19 · TypeScript · Vite · Express + tRPC (one Netlify function) · every route pre-rendered to static HTML.

@@ -8,7 +8,7 @@ the source of truth; code is a compiled version of them.
 Personal website of **Abhinav Nigam, Senior Software Engineer at Google**. Minimal, light, fast, with two
 showpieces: **Ask Abhinav** (a chatbot grounded only in `shared/knowledge.md`) and the **bucket list / travel
 journal** (`/bucket-list`: an interactive map in two eras, 1826 and 2026, with a page per country and city).
-Live: https://abhinav-n.netlify.app (target domain `abhinavnigam.in`, not attached yet).
+Live at https://abhinavnigam.in. Know Me is at https://linktree.abhinavnigam.in.
 
 ## How to work on it
 - **Think before coding.** State assumptions; ask when the request is ambiguous; push back if something simpler exists.

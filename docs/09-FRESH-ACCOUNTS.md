@@ -98,15 +98,11 @@ falls back across three Groq models.
 
 ## 5. Domain
 
-### Linktree launch on the existing `abhinav-n` project
+### Custom domains on the client Netlify project
 
-The Know Me routing update is live at `https://abhinav-n.netlify.app/knowme/` (deploy `6b32a42a7a985558c1515b18`). Netlify requires a primary custom domain before it accepts an alias on this project. Set `abhinavnigam.in` as the primary custom domain, then add `linktree.abhinavnigam.in` as a production alias. Keep DNS at Spaceship.
+The client project `abhinavnigamin` uses `abhinavnigam.in` as its primary domain and `linktree.abhinavnigam.in` as an alias. Both passed HTTPS and page checks. In Spaceship, the apex uses a flattened CNAME to `apex-loadbalancer.netlify.com`. The `www` and `linktree` CNAME records point to `abhinavnigamin.netlify.app`.
 
-Netlify rejected the primary assignment with `custom_domain is owned by another account`. The connected Netlify account has no visible site using the domain. Ask Netlify Support to release the claim, using its `verified-for-netlify` TXT verification process, before switching the website's DNS.
-
-In Spaceship's Advanced DNS Manager for `abhinavnigam.in`, add a CNAME with host `linktree` and target `abhinav-n.netlify.app` using the default TTL. Use the project-specific Netlify instructions for the apex and `www`; confirm any DNS ownership records in Netlify before creating them. After the alias resolves and Netlify serves HTTPS, verify that its root loads Know Me. Update the public link and canonical URLs only after the intended hosts work over HTTPS.
-
-The release branch contains two permanent redirects for the old Netlify host. The root goes to `https://abhinavnigam.in/` and `/knowme` (including `/knowme/`) goes to `https://linktree.abhinavnigam.in/`. Keep this branch out of the Netlify production branch until both destinations work over HTTPS and serve the expected pages. Then publish the release and check the two `Location` headers on the old host.
+The two host-specific rules in `netlify.toml` send the old `abhinav-n.netlify.app` homepage to `https://abhinavnigam.in/` and `/knowme` to `https://linktree.abhinavnigam.in/`. Keep the old project available to serve these redirects.
 
 Site configuration → **Domain management → Add a domain** → `abhinavnigam.in`, set as **primary**. Then add domain
 aliases `www.abhinavnigam.in`, `ask.abhinavnigam.in`, and `linktree.abhinavnigam.in`.

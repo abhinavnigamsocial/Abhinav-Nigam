@@ -1,5 +1,4 @@
-// Change this once the custom domain is attached to Netlify and serves the portfolio over HTTPS.
-export const SITE_ORIGIN = "https://abhinav-n.netlify.app";
+export const SITE_ORIGIN = "https://abhinavnigam.in";
 
 export function subdomainRootPath(hostname: string, pathname: string, search = ""): string | undefined {
   if (pathname !== "/") return undefined;
