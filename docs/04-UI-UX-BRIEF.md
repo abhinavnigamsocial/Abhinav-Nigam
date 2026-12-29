@@ -69,7 +69,7 @@ Hand-written CSS in `client/src/minimal.css`. No component library on the main s
 - **Travel, 1826 era** (`/bucket-list` and below): parchment `#ead9b0` with generated grain and foxing, ink `#38281a`, one red `#a6221e`; headings and map lettering in IM Fell English, body text stays Inter. The map (`components/site/ExpeditionMap.tsx`, canvas 2D) has an engraved shoreline, graticule, compass rose, sea names, hand-drawn X marks and dashed red routes that draw themselves on arrival. Journal photos are sepia prints with tape, turning to colour on hover. Wax seal presses on at first discovery.
 - **Travel stories**: cover photo fills the first screen with the place name at up to 11rem; city cards are 4:5 photos; the photo story is a loose two-column grid. Hovering a pin shows a 220px preview card above it. The clicked photo and the next page's cover share a `view-transition-name`, so the browser morphs one into the other (620ms).
 - All motion off under `prefers-reduced-motion: reduce`.
-- On touch devices, Know Me uses the static blue haze behind the same profile and links. The links work in the prerendered HTML. The interactive shell starts on scroll or focus. The WebGL effect is reserved for a fine pointer with motion enabled. Portfolio animations pause outside the viewport.
+- Know Me isolates its background layers so the static haze and the WebGL effect both paint behind the profile, links, and footer. On touch devices, the links work in the prerendered HTML and the interactive shell starts on scroll or focus. The WebGL effect is reserved for a fine pointer with motion enabled. Portfolio animations pause outside the viewport.
 
 ## Voice
 

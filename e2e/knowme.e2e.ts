@@ -2,6 +2,25 @@ import { expect, test } from "@playwright/test";
 
 const portfolioOrigin = "https://abhinavnigam.in";
 
+test("Know Me paints its background behind the cards and footer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/knowme/");
+
+  const theme = page.locator('.site-frame[data-theme="sky"]');
+  await expect(theme).toHaveCSS("isolation", "isolate");
+  for (const layer of ["::before", "::after"]) {
+    const style = await theme.evaluate((element, pseudo) => {
+      const { display, zIndex, pointerEvents } = getComputedStyle(element, pseudo);
+      return { display, zIndex, pointerEvents };
+    }, layer);
+    expect(style.display).not.toBe("none");
+    expect(style.zIndex).toBe("-1");
+    expect(style.pointerEvents).toBe("none");
+  }
+  await expect(theme.locator(".aurora")).toHaveCSS("z-index", "-1");
+  await expect(page.getByRole("navigation", { name: "Footer" })).toBeVisible();
+});
+
 test("Know Me leads with portfolio and contact, and sends portfolio links to the main site", async ({ page }) => {
   await page.goto("/knowme/");
 

@@ -447,15 +447,13 @@ body { background: var(--m-paper); }
    The theme sets three haze colours and one tint that the cards take on hover and press. */
 .site-frame[data-theme="sky"]   { --k-base: #f5faff; --k-haze-1: #cfe6fb; --k-haze-2: #dfe8ff; --k-haze-3: #d5f1f7; --k-tint: #2f6db0; --k-tint-soft: #4a88cc; --k-ink: #22364b; --k-muted: #557089; }
 
-.site-frame[data-theme] { position: relative; overflow: hidden; background: var(--k-base); color: var(--k-ink); --m-ink: var(--k-ink); --m-muted: var(--k-muted); transition: background 500ms; }
-/* Two still haze layers: the fallback picture when the aurora canvas cannot run. Soft gradients only; no blur filter
-   and no animation, because a page-sized blurred layer is expensive to scroll. Removed once the canvas is live. */
-.site-frame[data-theme]::before, .site-frame[data-theme]::after { content: ""; position: absolute; inset: -10%; pointer-events: none; }
+.site-frame[data-theme] { position: relative; isolation: isolate; overflow: hidden; background: var(--k-base); color: var(--k-ink); --m-ink: var(--k-ink); --m-muted: var(--k-muted); transition: background 500ms; }
+/* Keep the fallback haze and the aurora behind the content inside the theme's own stacking context.
+   The soft gradients are static and disappear once the canvas is live. */
+.site-frame[data-theme]::before, .site-frame[data-theme]::after { content: ""; position: absolute; z-index: -1; inset: -10%; pointer-events: none; }
 .site-frame[data-theme]:has(.aurora.is-live)::before, .site-frame[data-theme]:has(.aurora.is-live)::after { display: none; }
 .site-frame[data-theme]::before { background: radial-gradient(38% 30% at 14% 8%, var(--k-haze-1), transparent 70%), radial-gradient(34% 28% at 88% 30%, var(--k-haze-2), transparent 70%), radial-gradient(40% 30% at 20% 78%, var(--k-haze-3), transparent 70%); }
 .site-frame[data-theme]::after { background: radial-gradient(26% 20% at 62% 18%, var(--k-haze-3), transparent 70%), radial-gradient(30% 22% at 40% 52%, var(--k-haze-1), transparent 70%), radial-gradient(30% 24% at 82% 86%, var(--k-haze-2), transparent 70%); }
-.site-frame[data-theme] > main, .site-frame[data-theme] > .site-footer { position: relative; z-index: 1; }
-
 /* Live aurora canvas (components/site/Aurora.tsx): fills the screen behind the page content. Hidden until WebGL is drawing. */
 /* Height uses the large viewport so the canvas does not rescale when a phone's browser bar hides. */
 .site-frame .aurora { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 900ms; }
